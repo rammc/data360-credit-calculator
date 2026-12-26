@@ -14,7 +14,8 @@ This calculator helps architects, consultants, and business users:
 
 - **Start from templates** — 11 pre-configured scenarios for common Data 360 use cases (from CDP setup to AI-powered service agents)
 - **AI-powered configuration** — Describe your use case in plain language and let Claude configure the calculator automatically
-- **Estimate credit consumption** across 11 usage types based on the official Data Services Rate Card, grouped so that business users can work with them
+- **Compare contract models** side by side: Flex Credits, Profiles, Enterprise Profiles, and the earlier Data Services Credits
+- **Estimate credit consumption** across 11 usage types based on the official Salesforce rate cards, grouped so that business users can work with them
 - **Configure multiple use cases** — Compare credit consumption across different use cases side by side
 - **Project costs over 3 years** with configurable YoY growth rates and custom currency/pricing
 - **Account for testing overhead** with adjustable test volume and test run parameters
@@ -23,30 +24,41 @@ This calculator helps architects, consultants, and business users:
 
 ## Rate Card Source
 
-All multipliers are sourced from the **official Salesforce Data Services Rate Card** (last updated November 2026), available at:
-[salesforce.com/data/rates/multipliers](https://www.salesforce.com/data/rates/multipliers/)
+| Contract model | How it is billed | Source |
+|---|---|---|
+| **Flex Credits** (current) | $500 per 100,000 credits, cheaper with monthly volume | [Flex Credits Rate Card](https://www.salesforce.com/agentforce/rates/), December 15, 2026 |
+| **Profiles** | $240 per 1,000 profiles per year, includes 1 Flex Credit per profile | [Data 360 pricing](https://www.salesforce.com/data/pricing/) |
+| **Enterprise Profiles** | $420 per 1,000 profiles per year, includes 2 Flex Credits per profile | [Data 360 pricing](https://www.salesforce.com/data/pricing/) |
+| **Data Services Credits** (earlier) | $500 per 100,000 credits, existing customers can stay on it | [Data Services Rate Card](https://www.salesforce.com/data/rates/multipliers/), November 2026 |
 
-| Usage Type | Multiplier | Unit |
-|---|---:|---|
-| (External) Data Pipeline: on a schedule | 2,000 | Per 1M Rows |
-| (External) Data Pipeline: continuously (streaming) | 5,000 | Per 1M Rows |
-| (External) Data Pipeline: stays at the source (Zero Copy) | 70 | Per 1M Rows |
-| Documents & Unstructured Data: text only | 60 | Per 1 MB |
-| Documents & Unstructured Data: with AI (Intelligent Processing) | 750 | Per 1 MB |
-| Profile Unification | 100,000 | Per 1M Rows |
-| Batch Calculated Insights | 15 | Per 1M Rows |
-| Streaming Calculated Insights: within seconds or minutes | 800 | Per 1M Rows |
-| Streaming Calculated Insights: instantly (Sub-second Real-Time Events) | 70,000 | Per 1M Rows |
-| Inferences | 3,500 | Per 1M Inferences |
-| Segmentation | 20 | Per 1M Rows |
-| Batch Activation | 10 | Per 1M Rows |
-| Activate DMO – Streaming | 1,600 | Per 1M Rows |
-| Streaming Actions (incl. Lookups) | 800 | Per 1M Rows |
-| Data Queries | 2 | Per 1M Rows |
+| Usage type | Flex usage type | Flex Credits | Data Services Credits | Unit |
+|---|---|---:|---:|---|
+| (External) Data Pipeline: on a schedule | Batch ingestion | Free | 2,000 | Per 1M Rows |
+| (External) Data Pipeline: continuously | Streaming Pipeline | 3,500 | 5,000 | Per 1M Rows |
+| (External) Data Pipeline: stays at the source | Zero Copy federation | Free | 70 | Per 1M Rows |
+| Documents & Unstructured Data: text only | Unstructured Processing | 150 | 60 | Per 1 MB |
+| Documents & Unstructured Data: with AI | Intelligent Processing | 600 | 750 | Per 1 MB |
+| Profile Unification | Unification | 75,000 | 100,000 | Per 1M Rows |
+| Batch Calculated Insights | Prep | 40 | 15 | Per 1M Rows |
+| Streaming Calculated Insights: within seconds or minutes | Streaming Pipeline | 3,500 | 800 | Per 1M Rows |
+| Streaming Calculated Insights: instantly | Real-Time Pipeline | 250,000 | 70,000 | Per 1M Rows |
+| Inferences | Inferences | Free | 3,500 | Per 1M Inferences |
+| Segmentation | Segmentation | 50 | 20 | Per 1M Rows |
+| Batch Activation | Activation | 60 | 10 | Per 1M Rows |
+| Activate DMO – Streaming | Streaming Pipeline | 3,500 | 1,600 | Per 1M Rows |
+| Streaming Actions (incl. Lookups) | Streaming Pipeline | 3,500 | 800 | Per 1M Rows |
+| Data Queries | Queries | 3 | 2 | Per 1M Rows |
+
+**Flex Credits tiers:** Within a calendar month, each Flex usage type is charged at the base rate up to 300,000 credits, then at 80% up to 1.5 million, 40% up to 12.5 million, and 20% above that.
+
+**Profile contracts** include batch ingestion, Zero Copy, unification, batch calculated insights, segmentation, batch activation, and inferences. Streaming, real-time, documents, and queries consume Flex Credits. Limits on insights and segments apply.
+
+**Assumptions where the sources leave room:**
+- Batch ingestion and Zero Copy federation are free with Flex Credits. The pricing page lists ingestion as free, and the rate card has no usage type for either.
+- "Activate DMO – Streaming" is charged as Streaming Pipeline.
+- Tier limits refer to credits after the volume discount. Usage is spread evenly over the year, and less frequent runs fall into single months.
 
 **Grouping is intentional.** The calculator is a business-friendly entry point, not a copy of the rate card. Related rates sit behind one simple question inside a card, such as "How does the data arrive?". Not included: data transforms, outbound data shares, Private Connect, code extension, storage, and real-time profiles.
-
-**Flex Credits:** The calculator covers Data Services credits. Contracts signed since February 24, 2026 can use Flex Credits instead, which have different rates.
 
 **Note:** Salesforce native data ingestion (Sales Cloud, Service Cloud, Marketing Cloud Engagement, Marketing Cloud Personalization, Commerce Cloud) has been free since September 2025 and is therefore not included in this calculator.
 
@@ -62,16 +74,18 @@ Credits = Megabytes Processed × Multiplier          (unstructured data)
 ### Total Rows Processed
 
 ```
-Total Rows = (Volume × Frequency) + (Volume × Test Volume % × Test Runs per Year)
+Production rows = Volume × Frequency
+Test rows       = Volume × Test Volume % × Test Runs per Year   (at 80% of the base rate, the sandbox rate)
 ```
 
 ### Cost Calculation
 
 ```
 Cost = (Credits / 100,000) × Cost per 100K Credits
+Cost with a profile contract = License fee + (Credits − Included Credits) / 100,000 × Cost per 100K Credits
 ```
 
-The Salesforce list price is **$500 per 100,000 Data Service Credits**. The calculator allows you to set a custom price and currency (USD, EUR, GBP, CHF, JPY) to match your negotiated contract rate.
+The Salesforce list price is **$500 per 100,000 credits**. The calculator allows you to set a custom price and currency (USD, EUR, GBP, CHF, JPY) to match your negotiated contract rate.
 
 ### Year-over-Year Growth
 

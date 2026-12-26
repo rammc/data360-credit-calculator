@@ -14,13 +14,13 @@ Thanks for your interest in contributing! This project is intentionally simple â
 
 When Salesforce publishes updated multipliers:
 
-1. Verify the new rates at [salesforce.com/data/rates/multipliers](https://www.salesforce.com/data/rates/multipliers/)
-2. Update the `RATE_CARD` array in `index.html`. Prefer adding a rate as an `options` entry of an existing card over adding a new card. Set `per: 1` for units that are not per million.
+1. Verify the new rates: [Flex Credits](https://www.salesforce.com/agentforce/rates/), [Data Services Credits](https://www.salesforce.com/data/rates/multipliers/), and [profile prices](https://www.salesforce.com/data/pricing/)
+2. Update the `RATE_CARD` array in `index.html`. Prefer adding a rate as an `options` entry of an existing card over adding a new card. `rate` is the Data Services rate, `flex` holds the Flex usage type and base rate, and `covered: true` marks usage included in a profile license. Set `per: 1` for units that are not per million. Tiers and license prices are in `FLEX_TIERS` and `MODELS`.
 3. Update the rate card table in `README.md`
 4. Add a note in your PR referencing the official source and date
 
 A scheduled workflow (**Rate Card Watch**, Mondays 07:00 UTC) compares the
-published Salesforce rate card PDF against a stored baseline and opens an
+published Salesforce rate card PDFs against a stored baseline and opens an
 issue labeled `rate-card-alert` when it changes. After updating the
 calculator, re-run that workflow with `update_baseline: true` to accept the
 new baseline and close the issue.
@@ -44,7 +44,6 @@ new baseline and close the issue.
 
 - Rate card updates when Salesforce changes multipliers
 - Additional usage types that are missing
-- Sandbox multiplier toggle (20% discount)
 - Export to PDF or CSV
 - Translations (German, French, Spanish, etc.)
 - Accessibility improvements

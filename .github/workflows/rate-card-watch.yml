@@ -1,7 +1,7 @@
 name: Rate Card Watch
 
-# Watches the official Salesforce Data Services rate card and opens an issue
-# when the published PDF differs from the baseline this calculator was last
+# Watches the official Salesforce rate cards (Flex Credits and Data Services
+# Credits) and opens an issue when a published PDF differs from the baseline this calculator was last
 # verified against. It never changes the calculator itself: humans verify the
 # new rates and update RATE_CARD in index.html plus the README table
 # (see CONTRIBUTING.md), then accept the new baseline via workflow_dispatch.
@@ -35,44 +35,39 @@ jobs:
       - name: Install poppler-utils
         run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
 
-      - name: Fetch published rate card
-        id: fetch
+      - name: Fetch published rate cards
         run: |
           set -euo pipefail
           UA="Mozilla/5.0 (compatible; rate-card-watch; +https://github.com/${{ github.repository }})"
-          PAGE_URL="https://www.salesforce.com/data/rates/multipliers/"
-          curl -sSL --max-time 60 -A "$UA" "$PAGE_URL" -o page.html
 
           # The PDF filename changes between releases, so resolve it from the
-          # page on every run. Prefer links that look like the rate card.
-          mapfile -t PDF_URLS < <(grep -oE 'href="[^"]+\.pdf[^"]*"' page.html | sed 's/^href="//;s/"$//' | sort -u)
-          PDF_URL=""
-          for u in "${PDF_URLS[@]:-}"; do
-            if printf '%s' "$u" | grep -qiE 'datacloud|platform-?services|rate'; then PDF_URL="$u"; break; fi
-          done
-          [ -n "$PDF_URL" ] || PDF_URL="${PDF_URLS[0]:-}"
-          if [ -z "$PDF_URL" ]; then
-            echo "::error::No PDF link found on $PAGE_URL. The page layout may have changed."
-            exit 1
-          fi
-          echo "pdf_url=$PDF_URL" >> "$GITHUB_OUTPUT"
+          # page on every run. Normalize the extracted text so that layout
+          # jitter does not trigger false alarms: collapse whitespace, drop
+          # empty lines. The source URL is part of the tracked state so that a
+          # republished file under a new name is also surfaced.
+          fetch_card() {
+            local page_url="$1" pattern="$2" pdf_url
+            curl -sSL --max-time 60 -A "$UA" "$page_url" -o page.html
+            pdf_url=$(grep -oE 'https?://[^" ]+\.pdf' page.html | sort -u | grep -iE -m1 "$pattern" || true)
+            if [ -z "$pdf_url" ]; then
+              echo "::error::No PDF link matching '$pattern' found on $page_url. The page layout may have changed."
+              exit 1
+            fi
+            curl -sSL --max-time 120 -A "$UA" "$pdf_url" -o ratecard.pdf
+            file ratecard.pdf | grep -qi 'pdf' || { echo "::error::Downloaded file is not a PDF: $pdf_url"; exit 1; }
+            echo "source: $pdf_url" >> current.txt
+            pdftotext -layout ratecard.pdf - | tr -s ' \t' ' ' | sed 's/^ //;s/ $//' | grep -v '^$' >> current.txt
+            echo "- <$pdf_url>" >> pdf-urls.txt
+          }
 
-          curl -sSL --max-time 120 -A "$UA" "$PDF_URL" -o ratecard.pdf
-          file ratecard.pdf | grep -qi 'pdf' || { echo "::error::Downloaded file is not a PDF: $PDF_URL"; exit 1; }
-
-          # Normalize the extracted text so that layout jitter between PDF
-          # revisions does not trigger false alarms: collapse whitespace,
-          # drop empty lines. The source URL is part of the tracked state so
-          # that a republished file under a new name is also surfaced.
-          {
-            echo "source: $PDF_URL"
-            pdftotext -layout ratecard.pdf - | tr -s ' \t' ' ' | sed 's/^ //;s/ $//' | grep -v '^$'
-          } > current.txt
+          : > current.txt
+          : > pdf-urls.txt
+          fetch_card "https://www.salesforce.com/agentforce/rates/" 'flex-credits-rate-card'
+          fetch_card "https://www.salesforce.com/data/rates/multipliers/" 'datacloud|platform-?services'
 
       - name: Compare with baseline
         env:
           GH_TOKEN: ${{ github.token }}
-          PDF_URL: ${{ steps.fetch.outputs.pdf_url }}
           UPDATE_BASELINE: ${{ inputs.update_baseline }}
         run: |
           set -euo pipefail
@@ -115,11 +110,10 @@ jobs:
           fi
 
           {
-            echo "The Salesforce Data Services rate card published at"
-            echo "<https://www.salesforce.com/data/rates/multipliers/> no longer matches"
-            echo "the baseline this calculator was last verified against."
+            echo "A published Salesforce rate card no longer matches the baseline this"
+            echo "calculator was last verified against. Current PDFs:"
             echo
-            echo "Current PDF: $PDF_URL"
+            cat pdf-urls.txt
             echo
             echo "<details><summary>Diff against baseline</summary>"
             echo
@@ -131,7 +125,7 @@ jobs:
             echo
             echo "Next steps (see CONTRIBUTING.md):"
             echo
-            echo "1. Verify the new rates in the linked PDF."
+            echo "1. Verify the new rates in the linked PDFs."
             echo "2. If multipliers changed, update \`RATE_CARD\` in \`index.html\` and the rate card table in \`README.md\`."
             echo "3. Re-run the **Rate Card Watch** workflow with \`update_baseline: true\` to accept the new baseline, then close this issue."
           } > body.md
