@@ -15,7 +15,7 @@ Thanks for your interest in contributing! This project is intentionally simple â
 When Salesforce publishes updated multipliers:
 
 1. Verify the new rates at [salesforce.com/data/rates/multipliers](https://www.salesforce.com/data/rates/multipliers/)
-2. Update the `RATE_CARD` array in `index.html`
+2. Update the `RATE_CARD` array in `index.html`. Prefer adding a rate as an `options` entry of an existing card over adding a new card. Set `per: 1` for units that are not per million.
 3. Update the rate card table in `README.md`
 4. Add a note in your PR referencing the official source and date
 

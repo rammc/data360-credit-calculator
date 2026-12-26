@@ -229,6 +229,37 @@
     }
     @media (max-width: 640px) { .usage-params { grid-template-columns: 1fr; } }
 
+    /* Options within a usage type */
+    .usage-options { border: none; margin-top: 14px; min-width: 0; }
+    .usage-options-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .usage-option {
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+      padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-family: var(--font-body); font-size: 13px; color: var(--text);
+    }
+    .usage-option:hover { background: var(--surface-hover); }
+    .usage-option.selected { border-color: var(--accent); background: var(--accent-bg); }
+    .usage-option:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .usage-option input { accent-color: var(--accent); margin: 0; }
+    .usage-option-hint, .rate-card-note {
+      margin-top: 8px; font-family: var(--font-body); font-size: 12px; line-height: 1.6; color: var(--text-muted);
+    }
+
+    /* Save & share */
+    .workspace-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 20px; }
+    .workspace-bar .back-to-lobby { margin: 0; }
+    .saved-hint { margin-left: auto; font-family: var(--font-body); font-size: 12px; color: var(--text-muted); }
+    .share-btn {
+      padding: 8px 14px; border: 1px solid var(--accent-border); border-radius: var(--radius-sm);
+      background: var(--accent-bg); color: var(--text); cursor: pointer;
+      font-family: var(--font-body); font-size: 13px; font-weight: 500;
+    }
+    .share-btn:hover { border-color: var(--accent); }
+    .notice-action {
+      margin-left: 10px; padding: 0; background: none; border: none; cursor: pointer;
+      color: var(--accent); font: inherit; text-decoration: underline;
+    }
+
     /* Usage info panel */
     .usage-info-toggle {
       font-family: var(--font-body); font-size: 11px; color: var(--accent-muted);
@@ -894,7 +925,7 @@
         background: white !important; background-image: none !important; color: #000;
       }
       .settings-toggle, .theme-toggle, .help-icon,
-      .tab-close, .tab-add, .back-to-lobby,
+      .tab-close, .tab-add, .workspace-bar, .notice,
       .bc-toggle, .ai-card, .help-popover,
       .bc-advanced-toggle {
         display: none !important;
@@ -922,17 +953,35 @@ const e = React.createElement;
 /* ── Data ──────────────────────────────────────────────── */
 
 const RATE_CARD = [
-  { id:"ext_pipeline", name:"(External) Data Pipeline", rate:2000, unit:"Per 1M Rows (Batch)", cat:"Connect & Unify",
+  { id:"ext_pipeline", name:"(External) Data Pipeline", rate:2000, unit:"Per 1M Rows", cat:"Connect & Unify",
+    optionLabel:"How does the data arrive?",
+    options:[
+      { id:"batch", label:"On a schedule", source:"Batch Data Pipeline", rate:2000, hint:"Files or tables are loaded at fixed times. The usual choice." },
+      { id:"streaming", label:"Continuously", source:"Streaming Data Pipeline", rate:5000, hint:"Website and app events or the streaming Ingestion API." },
+      { id:"zero_copy", label:"Stays at the source", source:"Data Federation Rows Accessed", rate:70, hint:"Zero Copy, for example from Snowflake or BigQuery. Volume means rows read, each time they are read." }
+    ],
     desc:"Ingest data from external (non-Salesforce) sources",
     businessDesc:"Brings data from non-Salesforce systems into Data 360. Required whenever you connect external data sources like your data warehouse, ERP, website analytics, or third-party data providers.",
     examples:["Importing customer purchase history from SAP","Syncing website behavior data from Google Analytics","Loading product catalog from an external PIM system"],
     volumeHint:"Number of data records imported per batch. For example, if you import 2 million customer records nightly, your volume is 2,000,000.",
     volumePlaceholder:"e.g. 2,000,000 records" },
+  { id:"unstructured", name:"Documents & Unstructured Data", rate:60, unit:"Per 1 MB", per:1, cat:"Connect & Unify",
+    optionLabel:"How is the content read?",
+    options:[
+      { id:"standard", label:"Text only", source:"Unstructured Data Processed", rate:60, hint:"Splits and indexes the content for search and AI answers." },
+      { id:"intelligent", label:"With AI", source:"Intelligent Processing", rate:750, hint:"AI also interprets images, scans, tables, and complex layouts." }
+    ],
+    desc:"Makes documents, transcripts, and media usable for search and AI",
+    businessDesc:"Prepares content such as PDFs, call transcripts, or knowledge articles so that Agentforce and search can use it. Billed by file size, not by number of documents.",
+    examples:["Indexing service manuals for an Agentforce agent","Making call transcripts searchable","Processing scanned contracts with AI"],
+    volumeLabel:"Megabytes per execution",
+    volumeHint:"Total size of new or changed files per run. 100 PDFs of 1 MB each are 100 MB.",
+    volumePlaceholder:"e.g. 2,000 MB" },
   { id:"profile_unification", name:"Profile Unification", rate:100000, unit:"Per 1M Rows", cat:"Connect & Unify",
     desc:"Identity resolution to unify customer profiles",
     businessDesc:"Matches and merges duplicate customer records into a single unified profile. Essential for building a true 360\u00b0 customer view when data comes from multiple sources.",
     examples:["Merging online and in-store customer profiles","Deduplicating contacts across Sales Cloud and Marketing Cloud","Linking anonymous web visitors to known CRM contacts after login"],
-    volumeHint:"Number of profile records processed during identity resolution. Typically equals your total customer base size per run.",
+    volumeHint:"Number of source profiles processed per run. The first run counts all profiles. After that, only new or changed profiles count.",
     volumePlaceholder:"e.g. 1,000,000 profiles" },
   { id:"batch_ci", name:"Batch Calculated Insights", rate:15, unit:"Per 1M Rows", cat:"Analyze & Predict",
     desc:"Computes metrics and insights from batch data",
@@ -941,6 +990,11 @@ const RATE_CARD = [
     volumeHint:"Number of rows processed per calculation run. Formula: number of insights \u00d7 rows per insight \u00d7 number of customer profiles. Example: 5 insights \u00d7 10 rows each \u00d7 1M profiles = 50M rows.",
     volumePlaceholder:"e.g. 50,000,000 rows" },
   { id:"streaming_ci", name:"Streaming Calculated Insights", rate:800, unit:"Per 1M Rows", cat:"Analyze & Predict",
+    optionLabel:"How fast must it react?",
+    options:[
+      { id:"near_real_time", label:"Within seconds or minutes", source:"Streaming Calculated Insights", rate:800, hint:"Enough for most alerts, scores, and follow-ups." },
+      { id:"sub_second", label:"Instantly", source:"Sub-second Real-Time Events", rate:70000, hint:"Reacts while the customer is still on the page. Every profile event, engagement event, and API call counts." }
+    ],
     desc:"Computes metrics and insights from streaming data in real-time",
     businessDesc:"Same as Batch Calculated Insights, but computed in real-time as data flows in. Use this when insights need to be immediately up-to-date \u2014 for example, to trigger actions the moment a customer crosses a threshold.",
     examples:["Updating a customer\u2019s cart abandonment score in real-time","Recalculating lead score instantly when a prospect visits the pricing page","Tracking live event attendance count as check-ins happen"],
@@ -1021,8 +1075,8 @@ const TEMPLATES = [
     description:"Use AI to score leads and opportunities based on likelihood to convert. Combines predictive scoring with calculated engagement metrics to prioritize sales efforts.",
     usages:{ inferences:{ active:true, volume:500000, freq:365, growth:0.05 }, batch_ci:{ active:true, volume:10000000, freq:365, growth:0.05 } } },
   { templateId:"realtime_personalization", category:"getting_started", name:"Real-Time Personalization",
-    description:"Deliver personalized experiences the moment a customer interacts \u2014 on web, in-app, or at the point of sale. Requires streaming processing for sub-second response times.",
-    usages:{ streaming_ci:{ active:true, volume:2000000, freq:365, growth:0.15 }, streaming_actions:{ active:true, volume:500000, freq:365, growth:0.15 }, data_queries:{ active:true, volume:1000000, freq:365, growth:0.10 } } },
+    description:"Deliver personalized experiences the moment a customer interacts \u2014 on web, in-app, or at the point of sale. Instant reactions are the most expensive option. If a few seconds are fine, switch the speed to see the difference.",
+    usages:{ streaming_ci:{ active:true, option:"sub_second", volume:2000000, freq:365, growth:0.15 }, data_queries:{ active:true, volume:1000000, freq:365, growth:0.10 } } },
   { templateId:"data_foundation", category:"getting_started", name:"Data Foundation / CDP Setup",
     description:"Establish a unified customer data platform by ingesting external data, resolving identities, and creating foundational segments. The baseline for any Data 360 implementation.",
     usages:{ ext_pipeline:{ active:true, volume:5000000, freq:365, growth:0.05, shared:true }, profile_unification:{ active:true, volume:3000000, freq:12, growth:0.05, shared:true }, segmentation:{ active:true, volume:3000000, freq:52, growth:0.05, shared:true } } },
@@ -1034,7 +1088,7 @@ const TEMPLATES = [
     usages:{ ext_pipeline:{ active:true, volume:50000000, freq:1, growth:0.0 }, profile_unification:{ active:true, volume:10000000, freq:1, growth:0.0 }, batch_ci:{ active:true, volume:20000000, freq:1, growth:0.0 } } },
   { templateId:"high_frequency_streaming", category:"advanced", name:"High-Frequency Web & App Events",
     description:"Ingestion of real-time interaction data from websites and mobile apps \u2014 clicks, page views, cart events, search queries. Shows how quickly costs scale when every user interaction is processed individually vs. batched. Compare with a batch-based alternative to understand the real-time premium.",
-    usages:{ streaming_ci:{ active:true, volume:10000000, freq:365, growth:0.20 }, streaming_actions:{ active:true, volume:2000000, freq:365, growth:0.20 }, data_queries:{ active:true, volume:5000000, freq:365, growth:0.15 } } },
+    usages:{ ext_pipeline:{ active:true, option:"streaming", volume:10000000, freq:365, growth:0.20 }, streaming_ci:{ active:true, volume:10000000, freq:365, growth:0.20 }, streaming_actions:{ active:true, volume:2000000, freq:365, growth:0.20 }, data_queries:{ active:true, volume:5000000, freq:365, growth:0.15 } } },
   { templateId:"complex_identity_resolution", category:"advanced", name:"Complex Identity Resolution",
     description:"Multi-criteria identity matching across fragmented data sources \u2014 fuzzy name matching, address normalization, phone/email deduplication. Models the computational cost when the resolution engine iterates over billions of potential match pairs. Much more expensive than simple email-only matching.",
     usages:{ ext_pipeline:{ active:true, volume:10000000, freq:12, growth:0.05 }, profile_unification:{ active:true, volume:10000000, freq:12, growth:0.05 }, data_queries:{ active:true, volume:20000000, freq:12, growth:0.05 } } },
@@ -1043,7 +1097,7 @@ const TEMPLATES = [
     usages:{ segmentation:{ active:true, volume:5000000, freq:365, growth:0.05, shared:true }, batch_activation:{ active:true, volume:2000000, freq:365, growth:0.05 }, activate_dmo:{ active:true, volume:500000, freq:365, growth:0.10 }, streaming_actions:{ active:true, volume:200000, freq:365, growth:0.10 } } },
   { templateId:"rag_unstructured", category:"advanced", name:"RAG & Unstructured Data for AI",
     description:"Ingestion, processing, and indexing of unstructured documents (PDF service reports, call transcripts, knowledge articles) for use with Prompt Builder, Einstein Copilot, or Agentforce. Makes the cost of Retrieval Augmented Generation (RAG) plannable \u2014 an area often missed in traditional credit estimates.",
-    usages:{ ext_pipeline:{ active:true, volume:2000000, freq:52, growth:0.15 }, inferences:{ active:true, volume:1000000, freq:365, growth:0.20 }, data_queries:{ active:true, volume:5000000, freq:365, growth:0.20 }, streaming_actions:{ active:true, volume:500000, freq:365, growth:0.15 } } },
+    usages:{ unstructured:{ active:true, option:"standard", volume:2000, freq:12, growth:0.15 }, inferences:{ active:true, volume:1000000, freq:365, growth:0.20 }, data_queries:{ active:true, volume:5000000, freq:365, growth:0.20 }, streaming_actions:{ active:true, volume:500000, freq:365, growth:0.15 } } },
 ];
 
 /* ── Formatters ────────────────────────────────────────── */
@@ -1059,20 +1113,138 @@ function fmtCost(n, sym) {
   return (sym||"$")+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
+function lowerFirst(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+function fmtInt(n) { return Number(n).toLocaleString("en-US"); }
+
+var DEFAULT_TEST_VOL = 5, DEFAULT_TEST_RUNS = 10;
+
+function getOption(rc, optionId) {
+  if (!rc.options) return null;
+  return rc.options.find(function(o){ return o.id === optionId; }) || rc.options[0];
+}
+function getRate(rc, st) {
+  var opt = getOption(rc, st && st.option);
+  return opt ? opt.rate : rc.rate;
+}
+function fmtRate(rate, rc) { return fmtInt(rate)+" cr / "+rc.unit.replace("Per ",""); }
+
+/* Credits for year 1, including test runs. */
+function calcYear1Credits(rc, st, testVol, testRuns) {
+  var units = st.volume * st.freq + st.volume * (testVol / 100) * testRuns;
+  return units / (rc.per || 1e6) * getRate(rc, st);
+}
+
+function describeUsageTypes() {
+  return RATE_CARD.map(function(rc) {
+    var line = rc.id + ": " + rc.name + " (" + rc.rate + " credits " + rc.unit.toLowerCase() + ") \u2014 " + rc.desc;
+    if (rc.per === 1) line += ". volume is in megabytes for this type";
+    if (rc.options) line += ". Set \"option\" to one of: " + rc.options.map(function(o) {
+      return o.id + " (" + o.rate + " credits; " + o.hint + ")";
+    }).join(" | ");
+    return line;
+  }).join("\n");
+}
+
+/* ── Save & share ──────────────────────────────────────── */
+
+var STORE_KEY = "d360_estimate", STORE_PREV_KEY = "d360_estimate_prev";
+
+function storeGet(key) { try { return localStorage.getItem(key); } catch(e) { return null; } }
+function storeSet(key, val) {
+  try { if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val); } catch(e) {}
+}
+function encodeEstimate(json) {
+  var bin = "";
+  new TextEncoder().encode(json).forEach(function(b){ bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decodeEstimate(str) {
+  var bin = atob(str.replace(/-/g,"+").replace(/_/g,"/"));
+  return new TextDecoder().decode(Uint8Array.from(bin, function(c){ return c.charCodeAt(0); }));
+}
+
+/* Links and saved data are untrusted: keep known fields only and clamp numbers. */
+function parseEstimate(json) {
+  try {
+    var d = JSON.parse(json);
+    if (!d || d.v !== 1 || !Array.isArray(d.useCases) || !d.useCases.length) return null;
+    var num = function(x, fallback, max) {
+      return typeof x === "number" && isFinite(x) && x >= 0 ? Math.min(x, max || 1e15) : fallback;
+    };
+    var bc = d.businessCase || {};
+    return {
+      costPer100K: num(d.costPer100K, 500),
+      currency: CURRENCIES.some(function(c){ return c.symbol === d.currency; }) ? d.currency : "$",
+      testVol: num(d.testVol, DEFAULT_TEST_VOL),
+      testRuns: num(d.testRuns, DEFAULT_TEST_RUNS),
+      businessCase: {
+        implementation: num(bc.implementation, 120000), license: num(bc.license, 40000), internal: num(bc.internal, 0),
+        rampY1: num(bc.rampY1, 40), rampY2: num(bc.rampY2, 80), rampY3: num(bc.rampY3, 100), discount: num(bc.discount, 8)
+      },
+      useCases: d.useCases.slice(0, 30).map(function(raw, i) {
+        var uc = raw || {}, usages = {};
+        RATE_CARD.forEach(function(rc) {
+          var u = uc.usages && uc.usages[rc.id];
+          if (!u || typeof u !== "object") return;
+          usages[rc.id] = {
+            active: true, shared: u.shared === true,
+            volume: num(u.volume, 0),
+            freq: FREQS.some(function(f){ return f.v === u.freq; }) ? u.freq : 365,
+            growth: typeof u.growth === "number" && isFinite(u.growth) ? Math.max(-1, Math.min(u.growth, 100)) : 0.05
+          };
+          if (rc.options) usages[rc.id].option = getOption(rc, u.option).id;
+        });
+        return {
+          id: i + 1, name: typeof uc.name === "string" ? uc.name.slice(0, 120) : "", usages: usages,
+          benefitConservative: num(uc.benefitConservative, 50000),
+          benefitRealistic: num(uc.benefitRealistic, 150000),
+          benefitOptimistic: num(uc.benefitOptimistic, 300000)
+        };
+      })
+    };
+  } catch(e) { return null; }
+}
+
+/* A shared link is shown without touching the saved estimate. Only the first edit
+   replaces it, and the previous one is kept so it can be restored. */
+var INITIAL = (function() {
+  var saved = storeGet(STORE_KEY);
+  var own = { estimate: saved && parseEstimate(saved), notice: storeGet(STORE_PREV_KEY)
+    ? { text:"Your estimate from before you edited a shared one is still available.", canRestore:true } : null };
+  var match = /^#e=(.+)$/.exec(window.location.hash);
+  if (!match) return own;
+  try {
+    var shared = parseEstimate(decodeEstimate(match[1]));
+    if (shared) return { estimate: shared, shared: true, notice: { text:"You opened a shared estimate.", canRestore: !!saved } };
+  } catch(e) {}
+  clearShareHash();
+  own.notice = { text:"This link is incomplete or damaged, so the shared estimate could not be opened." };
+  return own;
+})();
+function clearShareHash() {
+  history.replaceState(null, "", window.location.pathname + window.location.search);
+}
+function keepOwnEstimate() {
+  var own = storeGet(STORE_KEY);
+  if (own) storeSet(STORE_PREV_KEY, own);
+  clearShareHash();
+}
+window.addEventListener("hashchange", function() {
+  if (/^#e=/.test(window.location.hash)) window.location.reload();
+});
+
 function estimateTemplateCredits(tpl) {
   var total = 0;
   Object.keys(tpl.usages).forEach(function(key) {
     var u = tpl.usages[key];
     var rc = RATE_CARD.find(function(r){ return r.id === key; });
-    if (rc && u.active) total += (u.volume * u.freq / 1e6) * rc.rate;
+    if (rc && u.active) total += calcYear1Credits(rc, u, DEFAULT_TEST_VOL, DEFAULT_TEST_RUNS);
   });
   return total;
 }
 
 function buildPrompt(description) {
-  var availableTypes = RATE_CARD.map(function(rc) {
-    return rc.id + ": " + rc.name + " (" + rc.rate + " credits per " + rc.unit + ") \u2014 " + rc.desc;
-  }).join("\n");
+  var availableTypes = describeUsageTypes();
   return "You are an expert Salesforce Data 360 (formerly Data Cloud) architect. " +
     "A user describes a business use case. Your job is to configure a credit calculator " +
     "by selecting the right usage types and estimating realistic volumes.\n\n" +
@@ -1084,6 +1256,7 @@ function buildPrompt(description) {
     "  \"usages\": {\n" +
     "    \"<usage_type_id>\": {\n" +
     "      \"active\": true,\n" +
+    "      \"option\": \"<only for types that list options>\",\n" +
     "      \"volume\": <number \u2014 ABSOLUTE number of rows/inferences per execution, NOT in millions>,\n" +
     "      \"freq\": <number \u2014 executions per year: 1, 4, 12, 52, 365, or 730>,\n" +
     "      \"growth\": <number \u2014 decimal YoY growth rate, e.g. 0.05 for 5%>\n" +
@@ -1151,32 +1324,12 @@ function analyzeUseCase(description, key) {
     var text = extractAIText(data);
     var clean = text.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim();
     var config = JSON.parse(clean);
-    if (!config || typeof config !== "object") throw new Error("AI response was not a valid object");
-    if (!config.usages || typeof config.usages !== "object") throw new Error("AI response missing usages");
-    var validIds = RATE_CARD.map(function(rc){ return rc.id; });
-    var filtered = {};
-    Object.keys(config.usages).forEach(function(k) {
-      if (validIds.indexOf(k) === -1) { console.warn("[AI] Unknown usage type, skipping:", k); return; }
-      var u = config.usages[k];
-      if (!u || typeof u !== "object") return;
-      filtered[k] = {
-        active: u.active !== false,
-        volume: Number(u.volume) || 0,
-        freq: Number(u.freq) || 365,
-        growth: Number(u.growth) || 0.05
-      };
-      if (filtered[k].volume > 0 && filtered[k].volume < 1000) filtered[k].volume = Math.round(filtered[k].volume * 1000000);
-    });
-    config.usages = filtered;
-    if (Object.keys(filtered).length === 0) throw new Error("AI did not select any valid usage types");
-    return config;
+    return normalizeAIConfig(config);
   });
 }
 
 function buildGuidedSystemPrompt() {
-  var availableTypes = RATE_CARD.map(function(rc) {
-    return rc.id + ": " + rc.name + " (" + rc.rate + " credits per " + rc.unit + ") \u2014 " + rc.desc;
-  }).join("\n");
+  var availableTypes = describeUsageTypes();
   return "You are an expert Salesforce Data 360 (formerly Data Cloud) architect helping a user configure a credit consumption estimate. Your task is to gather enough information through 3 to 5 targeted questions, then provide a structured configuration.\n\n" +
     "Available usage types:\n" + availableTypes + "\n\n" +
     "Behavior rules:\n" +
@@ -1195,6 +1348,7 @@ function buildGuidedSystemPrompt() {
     "  \"usages\": {\n" +
     "    \"<usage_type_id>\": {\n" +
     "      \"active\": true,\n" +
+    "      \"option\": \"<only for types that list options>\",\n" +
     "      \"volume\": <absolute number of rows/inferences per execution, NOT in millions>,\n" +
     "      \"freq\": <1, 4, 12, 52, 365, or 730>,\n" +
     "      \"growth\": <decimal YoY growth rate, e.g. 0.05>\n" +
@@ -1222,10 +1376,10 @@ function tryParseFinalConfig(text) {
 function normalizeAIConfig(config) {
   if (!config || typeof config !== "object") throw new Error("AI response was not a valid object");
   if (!config.usages || typeof config.usages !== "object") throw new Error("AI response missing usages");
-  var validIds = RATE_CARD.map(function(rc){ return rc.id; });
   var filtered = {};
   Object.keys(config.usages).forEach(function(k) {
-    if (validIds.indexOf(k) === -1) { console.warn("[AI] Unknown usage type, skipping:", k); return; }
+    var rc = RATE_CARD.find(function(r){ return r.id === k; });
+    if (!rc) { console.warn("[AI] Unknown usage type, skipping:", k); return; }
     var u = config.usages[k];
     if (!u || typeof u !== "object") return;
     filtered[k] = {
@@ -1234,7 +1388,8 @@ function normalizeAIConfig(config) {
       freq: Number(u.freq) || 365,
       growth: Number(u.growth) || 0.05
     };
-    if (filtered[k].volume > 0 && filtered[k].volume < 1000) filtered[k].volume = Math.round(filtered[k].volume * 1000000);
+    if (rc.options) filtered[k].option = getOption(rc, u.option).id;
+    if (!rc.per && filtered[k].volume > 0 && filtered[k].volume < 1000) filtered[k].volume = Math.round(filtered[k].volume * 1000000);
   });
   if (Object.keys(filtered).length === 0) throw new Error("AI did not select any valid usage types");
   return { name: String(config.name || "AI-configured use case"), usages: filtered };
@@ -1278,8 +1433,21 @@ function HelpPopover(props) {
   ];
 }
 
+/* Shows thousands separators, and plain digits while editing. */
+function NumberInput(props) {
+  var _f = React.useState(false), focused = _f[0], setFocused = _f[1];
+  return e("input", {
+    type:"text", inputMode:"numeric", className:"input", id:props.id, placeholder:props.placeholder,
+    value: focused ? (props.value ? String(props.value) : "") : fmtInt(props.value),
+    onFocus:function(){ setFocused(true); },
+    onBlur:function(){ setFocused(false); },
+    onChange:function(ev){ props.onChange(Math.min(Number(ev.target.value.replace(/\D/g, "")), 1e15)); }
+  });
+}
+
 function UsageRow(props) {
   var rc = props.rc, st = props.state, active = st.active;
+  var option = getOption(rc, st.option);
   var infoOpen = props.infoOpen, onInfoToggle = props.onInfoToggle;
   return e("div", { className: "usage-row" + (active ? " active" : "") },
     e("div", { className:"usage-header" },
@@ -1292,7 +1460,7 @@ function UsageRow(props) {
           onClick:function(){ onInfoToggle(rc.id); }
         }, infoOpen ? "\u25BE Hide details" : "\u25B8 Learn more")
       ),
-      e("div", { className:"usage-badge" }, rc.rate.toLocaleString()+" cr / "+rc.unit.replace("Per ",""))
+      e("div", { className:"usage-badge" }, fmtRate(getRate(rc, st), rc))
     ),
     infoOpen && rc.businessDesc && e("div", { className:"usage-info-panel" },
       e("div", null, e("strong", null, "What this means: "), rc.businessDesc),
@@ -1304,13 +1472,27 @@ function UsageRow(props) {
         rc.volumeHint
       )
     ),
+    active && option && e("fieldset", { className:"usage-options" },
+      e("legend", { className:"label" }, rc.optionLabel),
+      e("div", { className:"usage-options-row" },
+        rc.options.map(function(o) {
+          return e("label", { key:o.id, className:"usage-option"+(o.id===option.id?" selected":"") },
+            e("input", {
+              type:"radio", name:"option-"+rc.id, checked:o.id===option.id,
+              onChange:function(){ props.onChange(rc.id,"option",o.id); }
+            }),
+            e("span", null, o.label)
+          );
+        })
+      ),
+      e("div", { className:"usage-option-hint" }, option.hint)
+    ),
     active && e("div", { className:"usage-params" },
       e("div", null,
-        e("label", { className:"label" }, "Volume per execution"),
-        e("input", {
-          type:"number", className:"input", value:st.volume,
-          placeholder:rc.volumePlaceholder||"",
-          onChange:function(ev){ props.onChange(rc.id,"volume",Number(ev.target.value)); }
+        e("label", { className:"label", htmlFor:"volume-"+rc.id }, rc.volumeLabel||"Volume per execution"),
+        e(NumberInput, {
+          id:"volume-"+rc.id, value:st.volume, placeholder:rc.volumePlaceholder||"",
+          onChange:function(v){ props.onChange(rc.id,"volume",v); }
         })
       ),
       e("div", null,
@@ -1408,18 +1590,24 @@ function BCChart(props) {
 
 function App() {
   /* ── View state ──────────────────────────────────────── */
-  var _vw = React.useState("lobby"), view = _vw[0], setView = _vw[1];
+  var _vw = React.useState(INITIAL.estimate ? "workspace" : "lobby"), view = _vw[0], setView = _vw[1];
 
   /* ── Global state ─────────────────────────────────────── */
-  var _cp = React.useState(500), costPer100K = _cp[0], setCostPer100K = _cp[1];
-  var _cu = React.useState("$"), currency = _cu[0], setCurrency = _cu[1];
-  var _tv = React.useState(5), testVol = _tv[0], setTestVol = _tv[1];
-  var _tr = React.useState(10), testRuns = _tr[0], setTestRuns = _tr[1];
+  var init = INITIAL.estimate || { costPer100K:500, currency:"$", testVol:DEFAULT_TEST_VOL, testRuns:DEFAULT_TEST_RUNS,
+    businessCase:{ implementation:120000, license:40000, internal:0, rampY1:40, rampY2:80, rampY3:100, discount:8 } };
+  var _no = React.useState(INITIAL.notice), notice = _no[0], setNotice = _no[1];
+  var _cp = React.useState(init.costPer100K), costPer100K = _cp[0], setCostPer100K = _cp[1];
+  var _cu = React.useState(init.currency), currency = _cu[0], setCurrency = _cu[1];
+  var _tv = React.useState(init.testVol), testVol = _tv[0], setTestVol = _tv[1];
+  var _tr = React.useState(init.testRuns), testRuns = _tr[0], setTestRuns = _tr[1];
 
   /* ── Use-case state ───────────────────────────────────── */
   function freshUsages() {
     var u = {};
-    RATE_CARD.forEach(function(rc){ u[rc.id] = { active:false, volume:1000000, freq:365, growth:0.05, shared:false }; });
+    RATE_CARD.forEach(function(rc) {
+      u[rc.id] = { active:false, volume:rc.per ? 1000 : 1000000, freq:rc.per ? 12 : 365, growth:0.05, shared:false };
+      if (rc.options) u[rc.id].option = rc.options[0].id;
+    });
     return u;
   }
   function withViewTransition(fn) {
@@ -1436,8 +1624,13 @@ function App() {
       benefitOptimistic: 300000
     }, uc);
   }
-  var _nextId = React.useRef(2);
-  var _ucs = React.useState([withBenefitDefaults({ id:1, name:"", usages:freshUsages() })]);
+  var _nextId = React.useRef(INITIAL.estimate ? INITIAL.estimate.useCases.length + 1 : 2);
+  var _ucs = React.useState(function() {
+    if (!INITIAL.estimate) return [withBenefitDefaults({ id:1, name:"", usages:freshUsages() })];
+    return INITIAL.estimate.useCases.map(function(uc) {
+      return Object.assign({}, uc, { usages:Object.assign(freshUsages(), uc.usages) });
+    });
+  });
   var useCases = _ucs[0], setUseCases = _ucs[1];
   var _at = React.useState(1);
   var activeTab = _at[0], setActiveTab = _at[1];
@@ -1467,16 +1660,68 @@ function App() {
   var _shHint = React.useState(null), sharedHintForId = _shHint[0], setSharedHintForId = _shHint[1];
   var _bcExp = React.useState(false), bcExpanded = _bcExp[0], setBcExpanded = _bcExp[1];
   var _bcAdv = React.useState(false), bcAdvancedOpen = _bcAdv[0], setBcAdvancedOpen = _bcAdv[1];
-  var _impl = React.useState(120000), implementationCost = _impl[0], setImplementationCost = _impl[1];
-  var _lic = React.useState(40000), licenseCost = _lic[0], setLicenseCost = _lic[1];
-  var _int = React.useState(0), internalCost = _int[0], setInternalCost = _int[1];
-  var _r1 = React.useState(40), rampY1 = _r1[0], setRampY1 = _r1[1];
-  var _r2 = React.useState(80), rampY2 = _r2[0], setRampY2 = _r2[1];
-  var _r3 = React.useState(100), rampY3 = _r3[0], setRampY3 = _r3[1];
-  var _disc = React.useState(8), discountRate = _disc[0], setDiscountRate = _disc[1];
+  var _impl = React.useState(init.businessCase.implementation), implementationCost = _impl[0], setImplementationCost = _impl[1];
+  var _lic = React.useState(init.businessCase.license), licenseCost = _lic[0], setLicenseCost = _lic[1];
+  var _int = React.useState(init.businessCase.internal), internalCost = _int[0], setInternalCost = _int[1];
+  var _r1 = React.useState(init.businessCase.rampY1), rampY1 = _r1[0], setRampY1 = _r1[1];
+  var _r2 = React.useState(init.businessCase.rampY2), rampY2 = _r2[0], setRampY2 = _r2[1];
+  var _r3 = React.useState(init.businessCase.rampY3), rampY3 = _r3[0], setRampY3 = _r3[1];
+  var _disc = React.useState(init.businessCase.discount), discountRate = _disc[0], setDiscountRate = _disc[1];
 
   var activeUC = useCases.find(function(uc){ return uc.id === activeTab; }) || useCases[0];
   if (!activeUC || !activeUC.usages) activeUC = { id:0, name:"", usages:freshUsages() };
+
+  var estimateJson = React.useMemo(function() {
+    return JSON.stringify({
+      v:1, costPer100K:costPer100K, currency:currency, testVol:testVol, testRuns:testRuns,
+      businessCase:{ implementation:implementationCost, license:licenseCost, internal:internalCost,
+        rampY1:rampY1, rampY2:rampY2, rampY3:rampY3, discount:discountRate },
+      useCases:useCases.map(function(uc) {
+        var usages = {};
+        Object.keys(uc.usages).forEach(function(k) {
+          var u = uc.usages[k];
+          if (u.active) usages[k] = { volume:u.volume, freq:u.freq, growth:u.growth, shared:u.shared, option:u.option };
+        });
+        return { name:uc.name, usages:usages, benefitConservative:uc.benefitConservative,
+          benefitRealistic:uc.benefitRealistic, benefitOptimistic:uc.benefitOptimistic };
+      })
+    });
+  }, [useCases, costPer100K, currency, testVol, testRuns, implementationCost, licenseCost, internalCost, rampY1, rampY2, rampY3, discountRate]);
+  var firstJson = React.useRef(estimateJson);
+  var _vs = React.useState(!!INITIAL.shared), viewingShare = _vs[0], setViewingShare = _vs[1];
+  /* A ref, because fast typing can run the effect again before the state updates. */
+  var shareUntouched = React.useRef(!!INITIAL.shared);
+  function leaveShare() {
+    if (!shareUntouched.current) return;
+    shareUntouched.current = false;
+    keepOwnEstimate();
+    setViewingShare(false);
+  }
+  React.useEffect(function() {
+    if (view !== "workspace") return;
+    if (shareUntouched.current && estimateJson === firstJson.current) return;
+    leaveShare();
+    storeSet(STORE_KEY, estimateJson);
+  }, [view, estimateJson]);
+
+  function shareEstimate() {
+    var url = window.location.origin + window.location.pathname + "#e=" + encodeEstimate(estimateJson);
+    var privacy = " It contains all values, including your credit price and business case.";
+    var copied = navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject();
+    copied.then(function() {
+      setNotice({ text:"Link copied." + privacy });
+    }, function() {
+      setNotice({ text:"Copy this link to share the estimate." + privacy, url:url });
+    });
+  }
+  function restorePrevious() {
+    if (!shareUntouched.current) {
+      storeSet(STORE_KEY, storeGet(STORE_PREV_KEY));
+      storeSet(STORE_PREV_KEY, null);
+    }
+    clearShareHash();
+    window.location.reload();
+  }
 
   function addBlankUseCase() {
     var newId = _nextId.current++;
@@ -1532,6 +1777,9 @@ function App() {
       setUseCases([withBenefitDefaults({ id:1, name:"", usages:freshUsages() })]);
       setActiveTab(1);
       setShowTemplates(false);
+      leaveShare();
+      if (!notice || !notice.canRestore) setNotice(null);
+      storeSet(STORE_KEY, null);
       setView("lobby");
     });
   }
@@ -1759,20 +2007,18 @@ function App() {
 
   /* ── Calculations ─────────────────────────────────────── */
   var allCalcs = React.useMemo(function() {
-    var tf = testVol / 100;
     return useCases.map(function(uc) {
       var results = [];
       RATE_CARD.forEach(function(rc) {
         var st = uc.usages[rc.id];
         if (!st || !st.active) return;
-        var base = st.volume * st.freq;
-        var test = st.volume * tf * testRuns;
-        var y1 = base + test;
+        var y1 = calcYear1Credits(rc, st, testVol, testRuns);
         var y2 = y1 * (1 + st.growth);
-        var y3 = y2 * (1 + st.growth);
-        var cr = [y1,y2,y3].map(function(v){ return (v/1e6)*rc.rate; });
+        var cr = [y1, y2, y2 * (1 + st.growth)];
         var co = cr.map(function(c){ return (c/1e5)*costPer100K; });
-        results.push({ id:rc.id, name:rc.name, cat:rc.cat, credits:cr, costs:co, shared:!!st.shared });
+        var opt = getOption(rc, st.option);
+        var name = opt && opt !== rc.options[0] ? rc.name+" ("+lowerFirst(opt.label)+")" : rc.name;
+        results.push({ id:rc.id, name:name, cat:rc.cat, credits:cr, costs:co, shared:!!st.shared });
       });
       var t = { credits:[0,0,0], costs:[0,0,0] };
       results.forEach(function(r) {
@@ -1907,7 +2153,7 @@ function App() {
         e("div", { className:"logo", dangerouslySetInnerHTML:{ __html:'<svg width="34" height="34" viewBox="-40 -40 80 80"><defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00d2d2"/><stop offset="100%" stop-color="#0088ff"/></linearGradient></defs><ellipse cx="0" cy="0" rx="30" ry="30" fill="none" stroke="url(#lg)" stroke-width="3"/><circle cx="0" cy="0" r="16" fill="rgba(0,210,210,0.08)"/><text x="0" y="5" text-anchor="middle" font-family="Helvetica Neue,sans-serif" font-size="13" font-weight="700" fill="#00d2d2">360</text><circle cx="26" cy="-14" r="3" fill="#0088ff"/><circle cx="-8" cy="29" r="2.5" fill="#00d2d2"/><circle cx="-28" cy="-9" r="2" fill="#7c4dff"/></svg>' } }),
         e("div", null,
           e("h1", null, "Data 360 Credit Calculator"),
-          e("div", { className:"subtitle" }, "Based on official Salesforce Data Services Rate Card (Nov 2026) \u00b7 v2.2")
+          e("div", { className:"subtitle" }, "Based on official Salesforce Data Services Rate Card (Nov 2026) \u00b7 v2.3")
         ),
         e("button", {
           className:"theme-toggle",
@@ -2326,22 +2572,36 @@ function App() {
         ),
         e("tbody", null,
           RATE_CARD.map(function(rc) {
-            return e("tr", { key:rc.id },
-              e("td", { className:"name" }, rc.name),
-              e("td", { style:{ color:"var(--text-muted)" } }, rc.cat),
-              e("td", { className:"right accent" }, rc.rate.toLocaleString()),
-              e("td", { style:{ color:"var(--text-muted)" } }, rc.unit)
-            );
+            return (rc.options || [{ id:"", rate:rc.rate }]).map(function(o) {
+              return e("tr", { key:rc.id+o.id },
+                e("td", { className:"name" }, rc.name + (o.label ? ": " + lowerFirst(o.label) : "")),
+                e("td", { style:{ color:"var(--text-muted)" } }, rc.cat),
+                e("td", { className:"right accent" }, fmtInt(o.rate)),
+                e("td", { style:{ color:"var(--text-muted)" } }, rc.unit)
+              );
+            });
           })
         )
       )
-    )
+    ),
+    e("div", { className:"rate-card-note" },
+      "To keep estimates easy to read, this calculator groups the most common usage types. Not included: data transforms, outbound data shares, Private Connect, code extension, storage, and real-time profiles.")
+  );
+
+  var noticeEl = notice && e("div", { className:"template-banner notice", role:"status" },
+    e("div", { style:{ flex:1, minWidth:0 } },
+      notice.text,
+      notice.canRestore && e("button", { className:"notice-action", onClick:restorePrevious }, "Go back to my own estimate"),
+      notice.url && e("input", { className:"input", readOnly:true, value:notice.url, "aria-label":"Share link", style:{ marginTop:8 },
+        onFocus:function(ev){ ev.target.select(); } })
+    ),
+    e("button", { className:"template-banner-close", "aria-label":"Close message", onClick:function(){ setNotice(null); } }, "\u00d7")
   );
 
   var footerEl = e("div", { className:"footer" },
     e("div", { style:{ marginBottom:8 } },
       e("strong", null, "Disclaimer: "),
-      "This calculator provides estimates based on the official Salesforce Data Services Rate Card (last updated November 2026). Actual consumption may vary. The cost per 100K credits and currency can be adjusted to match your negotiated contract rate. Salesforce ingestion from native connectors (Sales Cloud, Service Cloud, Marketing Cloud Engagement, Marketing Cloud Personalization, Commerce Cloud) is free since September 2025. Always verify contractual rates with your Salesforce Account Executive."
+      "This calculator provides estimates based on the official Salesforce Data Services Rate Card (last updated November 2026). Actual consumption may vary. The cost per 100K credits and currency can be adjusted to match your negotiated contract rate. Salesforce ingestion from native connectors (Sales Cloud, Service Cloud, Marketing Cloud Engagement, Marketing Cloud Personalization, Commerce Cloud) is free since September 2025. It covers Data Services credits; contracts signed since February 24, 2026 can use Flex Credits instead, which have different rates. Always verify contractual rates with your Salesforce Account Executive."
     ),
     e("div", null,
       "Built by ",
@@ -2538,7 +2798,12 @@ function App() {
       settingsModal,
 
       /* Back to lobby */
-      e("button", { className:"back-to-lobby", onClick:handleBackToLobby }, "\u2190 New calculation"),
+      e("div", { className:"workspace-bar" },
+        e("button", { className:"back-to-lobby", onClick:handleBackToLobby }, "\u2190 New calculation"),
+        e("span", { className:"saved-hint" }, viewingShare ? "Shared estimate, not saved yet" : "Saved in this browser"),
+        e("button", { className:"share-btn", onClick:shareEstimate }, "Copy share link")
+      ),
+      noticeEl,
 
       /* Top bar – global params only */
       e("div", { className:"top-bar" },
@@ -2571,7 +2836,7 @@ function App() {
           accent:"linear-gradient(90deg,#00d2d2,#0088ff)"
         }),
         e(SummaryCard, {
-          label: ["Total cost (at "+currency+costPer100K.toLocaleString()+" / 100K credits)", e(HelpPopover, { key:"h", id:"help-total-cost", label:"Total cost", text:"Calculated by multiplying total credits by your cost per 100K credits. Currency is set in the top bar." })],
+          label: ["Total cost (at "+currency+fmtInt(costPer100K)+" / 100K credits)", e(HelpPopover, { key:"h", id:"help-total-cost", label:"Total cost", text:"Calculated by multiplying total credits by your cost per 100K credits. Currency is set in the top bar." })],
           vals:globalTotals.costs, fmt:function(n){ return fmtCost(n, currency); },
           accent:"linear-gradient(90deg,#0088ff,#7c4dff)"
         })

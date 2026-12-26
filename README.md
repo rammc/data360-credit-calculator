@@ -14,7 +14,7 @@ This calculator helps architects, consultants, and business users:
 
 - **Start from templates** — 11 pre-configured scenarios for common Data 360 use cases (from CDP setup to AI-powered service agents)
 - **AI-powered configuration** — Describe your use case in plain language and let Claude configure the calculator automatically
-- **Estimate credit consumption** across 10 usage types from the official Data Services Rate Card
+- **Estimate credit consumption** across 11 usage types based on the official Data Services Rate Card, grouped so that business users can work with them
 - **Configure multiple use cases** — Compare credit consumption across different use cases side by side
 - **Project costs over 3 years** with configurable YoY growth rates and custom currency/pricing
 - **Account for testing overhead** with adjustable test volume and test run parameters
@@ -28,16 +28,25 @@ All multipliers are sourced from the **official Salesforce Data Services Rate Ca
 
 | Usage Type | Multiplier | Unit |
 |---|---:|---|
-| (External) Data Pipeline | 2,000 | Per 1M Rows (Batch) |
+| (External) Data Pipeline: on a schedule | 2,000 | Per 1M Rows |
+| (External) Data Pipeline: continuously (streaming) | 5,000 | Per 1M Rows |
+| (External) Data Pipeline: stays at the source (Zero Copy) | 70 | Per 1M Rows |
+| Documents & Unstructured Data: text only | 60 | Per 1 MB |
+| Documents & Unstructured Data: with AI (Intelligent Processing) | 750 | Per 1 MB |
 | Profile Unification | 100,000 | Per 1M Rows |
 | Batch Calculated Insights | 15 | Per 1M Rows |
-| Streaming Calculated Insights | 800 | Per 1M Rows |
+| Streaming Calculated Insights: within seconds or minutes | 800 | Per 1M Rows |
+| Streaming Calculated Insights: instantly (Sub-second Real-Time Events) | 70,000 | Per 1M Rows |
 | Inferences | 3,500 | Per 1M Inferences |
 | Segmentation | 20 | Per 1M Rows |
 | Batch Activation | 10 | Per 1M Rows |
 | Activate DMO – Streaming | 1,600 | Per 1M Rows |
 | Streaming Actions (incl. Lookups) | 800 | Per 1M Rows |
 | Data Queries | 2 | Per 1M Rows |
+
+**Grouping is intentional.** The calculator is a business-friendly entry point, not a copy of the rate card. Related rates sit behind one simple question inside a card, such as "How does the data arrive?". Not included: data transforms, outbound data shares, Private Connect, code extension, storage, and real-time profiles.
+
+**Flex Credits:** The calculator covers Data Services credits. Contracts signed since February 24, 2026 can use Flex Credits instead, which have different rates.
 
 **Note:** Salesforce native data ingestion (Sales Cloud, Service Cloud, Marketing Cloud Engagement, Marketing Cloud Personalization, Commerce Cloud) has been free since September 2025 and is therefore not included in this calculator.
 
@@ -47,6 +56,7 @@ All multipliers are sourced from the **official Salesforce Data Services Rate Ca
 
 ```
 Credits = (Total Rows Processed / 1,000,000) × Multiplier
+Credits = Megabytes Processed × Multiplier          (unstructured data)
 ```
 
 ### Total Rows Processed
@@ -119,6 +129,10 @@ You can configure multiple use cases in parallel (e.g., "Proactive Service" + "L
 - Total credits and costs aggregated across all use cases
 - A comparison table showing each use case's contribution
 - Credit distribution breakdown by use case and by usage type
+
+### Save and Share
+
+Your estimate is saved in your browser and is still there after a reload. **Copy share link** creates a link that contains the whole estimate, including your credit price and business case. The data sits in the part after `#`, which browsers don't send to the server. Your API key is never part of the link.
 
 ### Business Case (Beta)
 
