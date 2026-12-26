@@ -963,13 +963,19 @@ function buildQuickUseCases(q, activity) {
   return list;
 }
 
+function quickDriver(q) {
+  var docs = "how many documents change each month";
+  if (q.goals.indexOf("knowledge") < 0) return "how active your customers are";
+  return q.goals.length === 1 ? docs + ". The number of customers hardly matters for this goal" : "how active your customers are and " + docs;
+}
+
 function quickAssumptions(q) {
   var has = function(id) { return q.goals.indexOf(id) >= 0; }, list = [];
   if (has("unify")) list.push("Each customer appears 1.5 times across your systems, and 10% of these records change every month.", "The first load of all customers happens once.");
   if (has("unify") || has("predict") || (has("react") && q.speed === "daily")) list.push("Key figures are recalculated daily from 10 records per customer.");
   if (has("reach")) list.push("10 audiences are refreshed daily, and one contact per customer goes out each week.");
   if (has("react")) list.push("Each customer creates 5 website or app events per month, " + fmtInt(q.customers * 5) + " in total.");
-  if (has("knowledge")) list.push("2,000 MB of new or changed documents per month, read as text only.");
+  if (has("knowledge")) list.push("2,000 MB of new or changed documents per month, read as text only. This does not depend on the number of customers.", "AI agents look up 100 rows per customer each month, which costs little.");
   list.push("The lower and upper values use half and twice this activity.", "Salesforce charges for usage in Flex Credits. 100,000 credits cost $500 at list price.");
   return list;
 }
@@ -1189,7 +1195,7 @@ function QuickEstimate(props) {
       e("div", { className:"panel-label" }, "Estimated cost in year 1"),
       e("div", { "aria-live":"polite", className:"panel-total" + (fmtRough(total).length > 10 ? " long" : "") }, fmtRough(total)),
       e("p", { className:"panel-note" }, ready
-        ? "Likely between " + fmtRough(quickCost(q, 0.5).totals.costs[0]) + " and " + fmtRough(quickCost(q, 2).totals.costs[0]) + ", depending on how active your customers are."
+        ? "Likely between " + fmtRough(quickCost(q, 0.5).totals.costs[0]) + " and " + fmtRough(quickCost(q, 2).totals.costs[0]) + ", depending on " + quickDriver(q) + "."
         : "Choose at least one goal and enter your number of customers."),
       ready && e("h3", null, "Where the money goes"),
       ready && e(BarRows, { rows:rows }),
