@@ -61,7 +61,7 @@ export const USE_CASES = [
     expect: [
       "Everything can be read and operated at phone width, without scrolling sideways.",
       "The current total stays in view while answering the questions.",
-      "Doubling the customers raises the cost.",
+      "The person understands what drives the cost for this goal, and how much the number of customers matters.",
     ],
   },
 ];
