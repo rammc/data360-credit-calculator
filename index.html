@@ -126,8 +126,9 @@
     .panel::after { content: ""; display: block; position: sticky; bottom: -28px; height: 44px; margin: -16px 0 -28px; background: linear-gradient(transparent, var(--panel)); pointer-events: none; }
     @media (min-width: 941px) and (max-height: 900px) {
       .panel { padding: 16px 28px; }
-      .panel h3 { margin: 16px 0 6px; }
-      .contract { min-height: 36px; padding-block: 5px; }
+      .panel h3 { margin: 12px 0 4px; }
+      .contract { min-height: 32px; padding-block: 3px; }
+      .panel-note { font-size: 14px; line-height: 1.35; }
       .btn-panel { min-height: 42px; margin-top: 10px; }
       .years { margin-top: 8px; padding-top: 8px; }
       .panel-total { margin-bottom: 0; }
@@ -557,7 +558,7 @@ function getOption(rc, optionId) {
    included, everything else consumes Flex Credits.
    data_services: earlier contracts, Data Services Rate Card of November 2026. */
 var MODELS = [
-  { id:"flex", name:"Flex Credits", hint:"Current standard. Pay for what you use." },
+  { id:"flex", name:"Flex Credits", hint:"Pay for what you use, for any use case." },
   { id:"profiles", name:"Profiles", hint:"Flat price per customer profile, plus credits for streaming, documents, and queries.",
     fee:240, included:1, limits:"25 calculated insights and 100 segments" },
   { id:"enterprise", name:"Enterprise Profiles", hint:"Like Profiles, with higher limits and more credits included.",
@@ -567,6 +568,14 @@ var MODELS = [
 var DEFAULT_PROFILES = 1000000;
 function getModel(id) { return MODELS.find(function(m){ return m.id === id; }) || MODELS[0]; }
 function defaultFees() { return { profiles:getModel("profiles").fee, enterprise:getModel("enterprise").fee }; }
+
+/* Flex Credits per profile and year above which the Profiles license costs less, and what the estimate uses of them.
+   Only usage counts that the license covers, including its free credits. */
+function profilesBreakEven(flexCost, profilesCost, fee, profiles, costPer100K) {
+  var creditPrice = costPer100K / 100000, license = fee / 1000 * profiles;
+  if (!(creditPrice > 0) || !(license > 0) || !(flexCost > 0)) return null;
+  return { limit: fee / 1000 / creditPrice, used: (flexCost - (profilesCost - license)) / creditPrice / profiles };
+}
 
 /* Volume tiers apply per Flex usage type and calendar month: [upper limit in credits, share of the base rate]. */
 var FLEX_TIERS = [[300000, 1], [1500000, 0.8], [12500000, 0.4], [Infinity, 0.2]];
@@ -2399,6 +2408,9 @@ function App() {
     : activeCalc.results.map(function(r){ return { name:r.name, value:r.costs[0], label:r.costs[0] ? money(r.costs[0]) : "Free" }; });
   if (globalAgg.license && globalAgg.license.adjust[0] > 0) driverRows.push({ name:"Profile licenses, less included credits", value:globalAgg.license.adjust[0], label:money(globalAgg.license.adjust[0]) });
   var totalText = money(globalTotals.costs[0]);
+  var breakEven = model === "flex" && profilesBreakEven(globalTotals.costs[0], estimates.profiles.totals.costs[0], fees.profiles, profiles, costPer100K);
+  var fmtUse = function(n) { return n < 0.1 ? "less than 0.1" : n < 10 ? String(Math.round(n * 10) / 10) : fmtInt(Math.round(n)); };
+  var breakEvenText = !breakEven ? "" : " Profiles have a flat price, which pays off above " + fmtUse(breakEven.limit) + " covered credits per profile a year. This estimate uses " + fmtUse(breakEven.used) + ".";
   var listFees = defaultFees(), feesInDollars = currency !== "$" && Object.keys(listFees).some(function(k){ return fees[k] === listFees[k]; });
   /* The range from the start page still applies while the estimate matches the answers given there. */
   var roughRange = (function() {
@@ -2512,7 +2524,7 @@ function App() {
           ),
           e("p", { className:"panel-note", style:{ marginTop:10 } }, activeModel.fee
             ? "Billable profiles are your known unified profiles plus 4% of anonymous profiles. The license includes " + fmtInt(activeModel.included * profiles) + " Flex Credits per year and up to " + activeModel.limits + ". The price per 1,000 starts at the US dollar list price."
-            : (model === "flex" ? "Current standard. No contract yet? Start here." : activeModel.hint)
+            : activeModel.hint + breakEvenText
               + " Profile prices assume " + fmtInt(profiles) + " profiles" + (feesInDollars ? " and use the US dollar list price without conversion." : ".")),
           driverRows.length > 0 && globalTotals.costs[0] > 0 && e("div", null, e("h3", null, "Where the money goes"), e(BarRows, { rows:driverRows }))
         )
