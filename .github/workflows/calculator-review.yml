@@ -1,0 +1,95 @@
+name: Calculator Review
+
+# Visits the published calculator once a week. Fixed checks compare the numbers
+# on the page, then Claude plays the people in review/use-cases.mjs and reports
+# what goes wrong. Findings end up in one issue. The page itself is never changed.
+# Setup and local use: review/README.md
+
+on:
+  schedule:
+    # Mondays 08:23 UTC, after the Rate Card Watch
+    - cron: "23 8 * * 1"
+  workflow_dispatch:
+    inputs:
+      checks_only:
+        description: "Run only the fixed checks, without Claude"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calculator-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      needs_attention: ${{ steps.outcome.outputs.needs_attention }}
+    defaults:
+      run:
+        working-directory: review
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: review/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Review the calculator
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          REVIEW_MODEL: ${{ vars.REVIEW_MODEL }}
+          REVIEW_BUDGET_USD: ${{ vars.REVIEW_BUDGET_USD }}
+          MODE: ${{ inputs.checks_only && '--checks-only' || '' }}
+        run: node review.mjs $MODE
+
+      - name: Publish the result
+        id: outcome
+        run: |
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "needs_attention=$(jq .needsAttention outcome.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: review-report
+          path: review/report.md
+
+      - name: Fail if the review is incomplete
+        run: |
+          if [ "$(jq .incomplete outcome.json)" = "true" ]; then
+            echo "::error::Not every use case was reviewed. See the summary for the reason."
+            exit 1
+          fi
+
+  issue:
+    needs: review
+    if: always() && needs.review.outputs.needs_attention == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: review-report
+      - name: Open an issue or add to the open one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh label create calculator-review --color 2B3FF2 --description "Findings of the weekly calculator review" 2>/dev/null || true
+          OPEN=$(gh issue list --label calculator-review --state open --json number --jq '.[0].number // empty')
+          if [ -n "$OPEN" ]; then
+            gh issue comment "$OPEN" --body-file report.md
+          else
+            gh issue create --title "Calculator review: findings from $(date -u +%Y-%m-%d)" --body-file report.md --label calculator-review
+          fi
