@@ -970,7 +970,7 @@ function quickAssumptions(q) {
   if (has("reach")) list.push("10 audiences are refreshed daily, and one contact per customer goes out each week.");
   if (has("react")) list.push("Each customer creates 5 website or app events per month, " + fmtInt(q.customers * 5) + " in total.");
   if (has("knowledge")) list.push("2,000 MB of new or changed documents per month, read as text only.");
-  list.push("The lower and upper values use half and twice this activity.", "Prices are Salesforce list prices for Flex Credits.");
+  list.push("The lower and upper values use half and twice this activity.", "Salesforce charges for usage in Flex Credits. 100,000 credits cost $500 at list price.");
   return list;
 }
 
@@ -994,15 +994,26 @@ function Toggle(props) {
   }, e("span", { className:"toggle-dot" }));
 }
 
-/* Shows thousands separators, and plain digits while editing. */
+/* Reads "2,000,000", "2 million", "1.5m", or "300k". */
+function parseAmount(text) {
+  var m = /^\s*([\d.,\s]*\d)\s*(k|thousand|m|mio|million|b|bn|billion)?\b/i.exec(text);
+  if (!m) return 0;
+  var unit = (m[2] || "").toLowerCase(), num = m[1].replace(/\s/g, "");
+  if (unit) num = num.replace(/[.,](?=\d{3}(\D|$))/g, "").replace(",", ".");
+  else if (!/^\d+\.\d{1,2}$/.test(num)) num = num.replace(/\D/g, "");
+  var factor = !unit ? 1 : unit[0] === "k" || unit[0] === "t" ? 1e3 : unit[0] === "m" ? 1e6 : 1e9;
+  return Math.min(Math.round((parseFloat(num) || 0) * factor), 1e15);
+}
+
+/* Keeps what the person types until they leave the field. The text must not change on focus,
+   because that would drop the selection and new digits would be added to the old number. */
 function NumberInput(props) {
-  var _f = React.useState(false), focused = _f[0], setFocused = _f[1];
+  var _t = React.useState(null), text = _t[0], setText = _t[1];
   return e("input", {
-    type:"text", inputMode:"numeric", className:"input", id:props.id, placeholder:props.placeholder, "aria-label":props.label,
-    value: focused ? (props.value ? String(props.value) : "") : fmtInt(props.value),
-    onFocus:function(){ setFocused(true); },
-    onBlur:function(){ setFocused(false); },
-    onChange:function(ev){ props.onChange(Math.min(Number(ev.target.value.replace(/\D/g, "")), 1e15)); }
+    type:"text", inputMode:"numeric", className:"input", id:props.id, placeholder:props.placeholder, "aria-label":props.label, autoComplete:"off",
+    value: text === null ? fmtInt(props.value) : text,
+    onBlur:function(){ setText(null); },
+    onChange:function(ev){ setText(ev.target.value); props.onChange(parseAmount(ev.target.value)); }
   });
 }
 
@@ -2031,7 +2042,7 @@ function App() {
   var bcSection = e("details", { className:"fold", open:bcExpanded, onToggle:function(ev){ setBcExpanded(ev.currentTarget.open); } },
     e("summary", null, e("span", null, "Business case (beta)", e("small", null, "Return, payback, and net value over three years"))),
     bcExpanded && e("div", { className:"fold-body" },
-      e("p", { className:"hint" }, "The result depends on the benefits and costs you enter here. It does not replace a formal financial review."),
+      e("p", { className:"hint" }, "All fields start with example values. Replace them with your own before you use the result. It does not replace a formal financial review."),
 
       e("div", { className:"bc-section-heading" }, "Implementation and platform"),
       e("div", { className:"bc-input-grid-3" },
@@ -2068,6 +2079,7 @@ function App() {
       ),
 
       e("div", { className:"bc-section-heading" }, "Ramp-up and discount"),
+      e("p", { className:"hint" }, "Share of the benefit that counts: " + rampY1 + "% in year 1, " + rampY2 + "% in year 2, " + rampY3 + "% in year 3."),
       e("button", { className:"bc-advanced-toggle", onClick:function(){ setBcAdvancedOpen(!bcAdvancedOpen); } },
         bcAdvancedOpen ? "Hide ramp-up settings" : "Show ramp-up settings"
       ),
@@ -2154,7 +2166,7 @@ function App() {
       )
     ),
     e("div", { className:"hint" },
-      "Flex Credits rates are base rates. Within a month, each Flex usage type drops to 80% of the base rate after 300,000 credits, 40% after 1.5 million, and 20% after 12.5 million. Test runs use the sandbox rate, which is 20% lower. Sources: ",
+      "Flex Credits rates are base rates. Within a month, each Flex usage type drops to 80% of the base rate after 300,000 credits, 40% after 1.5 million, and 20% after 12.5 million. These limits count credits after the discount. Test runs use the sandbox rate, which is 20% lower. Sources: ",
       e("a", { href:"https://www.salesforce.com/agentforce/rates/", target:"_blank", rel:"noopener" }, "Flex Credits Rate Card"), " (December 15, 2026), ",
       e("a", { href:"https://www.salesforce.com/data/rates/multipliers/", target:"_blank", rel:"noopener" }, "Data Services Rate Card"), " (November 2026), and ",
       e("a", { href:"https://www.salesforce.com/data/pricing/", target:"_blank", rel:"noopener" }, "Data 360 pricing"), ".",
@@ -2298,7 +2310,7 @@ function App() {
 
   var money = function(n) { return fmtCost(n, currency); };
 
-  function renderTemplates(onPick, onBlank) {
+  function renderTemplates(onPick, onBlank, price) {
     return e("div", null,
       TEMPLATE_CATEGORIES.map(function(cat) {
         return e("div", { key:cat.id },
@@ -2308,7 +2320,7 @@ function App() {
               return e("button", { key:tpl.templateId, type:"button", className:"tpl", title:tpl.description, onClick:function(){ onPick(tpl); } },
                 e("b", null, tpl.name),
                 e("span", null, tpl.description.split(/\. (?=[A-Z])/)[0].replace(/\.$/, "") + "."),
-                e("em", null, fmtCost(estimateTemplate(tpl).costs[0], "$"), e("small", null, " in year 1")));
+                e("em", null, price ? price(tpl) : fmtCost(estimateTemplate(tpl).costs[0], "$"), e("small", null, " in year 1")));
             })
           )
         );
@@ -2347,6 +2359,12 @@ function App() {
     : activeCalc.results.map(function(r){ return { name:r.name, value:r.costs[0], label:r.costs[0] ? money(r.costs[0]) : "Free" }; });
   if (globalAgg.license && globalAgg.license.adjust[0] > 0) driverRows.push({ name:"Profile licenses, less included credits", value:globalAgg.license.adjust[0], label:money(globalAgg.license.adjust[0]) });
   var totalText = money(globalTotals.costs[0]);
+
+  /* What a template would add to this estimate, with its prices, test runs, and volume discounts. */
+  function addedCost(tpl) {
+    var est = calcEstimate(useCases.concat({ id:0, name:tpl.name, usages:tpl.usages }), { model:model, costPer100K:costPer100K, testVol:testVol, testRuns:testRuns, profiles:profiles, fees:fees });
+    return "+" + currency + fmtInt(Math.round(Math.max(0, est.totals.costs[0] - globalTotals.costs[0])));
+  }
 
   function numbersTable(caption, first, rows, totalLabel, totals, extraRow) {
     var cells = function(t) {
@@ -2387,7 +2405,7 @@ function App() {
 
           showTemplates ? e("div", null,
             e("h1", { className:"h2", style:{ marginBottom:20 } }, "Add a use case"),
-            renderTemplates(addFromTemplate, addBlankUseCase),
+            renderTemplates(addFromTemplate, addBlankUseCase, addedCost),
             e("h2", { className:"h3", style:{ margin:"40px 0 12px" } }, "Describe it in your own words"),
             renderAICard(false)
           ) : e("div", null,
@@ -2444,7 +2462,7 @@ function App() {
                 onChange:function(ev){ setFees(Object.assign({}, fees, { [model]:Math.max(0, Number(ev.target.value)) })); } }))
           ),
           e("p", { className:"panel-note", style:{ marginTop:10 } }, activeModel.fee
-            ? "Billable profiles are your known unified profiles plus 4% of anonymous profiles. The license includes " + fmtInt(activeModel.included * profiles) + " Flex Credits per year and up to " + activeModel.limits + "."
+            ? "Billable profiles are your known unified profiles plus 4% of anonymous profiles. The license includes " + fmtInt(activeModel.included * profiles) + " Flex Credits per year and up to " + activeModel.limits + ". The price per 1,000 starts at the US dollar list price."
             : activeModel.hint + " Profile prices assume " + fmtInt(profiles) + " profiles."),
           driverRows.length > 0 && globalTotals.costs[0] > 0 && e("div", null, e("h3", null, "Where the money goes"), e(BarRows, { rows:driverRows }))
         )
@@ -2459,7 +2477,8 @@ function App() {
             e("div", { className:"cost-group" },
               e("select", { className:"select", "aria-label":"Currency", value:currency, onChange:function(ev){ setCurrency(ev.target.value); } },
                 CURRENCIES.map(function(c){ return e("option", { key:c.symbol, value:c.symbol }, c.label.slice(0, 3)); })),
-              e("input", { id:"credit-price", type:"number", className:"input", value:costPer100K, min:0, onChange:function(ev){ setCostPer100K(Number(ev.target.value)); } }))),
+              e("input", { id:"credit-price", type:"number", className:"input", value:costPer100K, min:0, onChange:function(ev){ setCostPer100K(Number(ev.target.value)); } })),
+            e("p", { className:"hint", style:{ marginTop:6 } }, "Changing the currency does not convert any prices.")),
           e("div", null,
             e("label", { className:"label", htmlFor:"test-vol" }, "Test volume, % of production"),
             e("input", { id:"test-vol", type:"number", min:0, className:"input", value:testVol, onChange:function(ev){ setTestVol(Number(ev.target.value)); } })),
@@ -2477,6 +2496,8 @@ function App() {
               globalAgg.license.adjust.map(function(c,i){ return e("td", { key:i, className:"right" }, (c < 0 ? "\u2212" : "") + money(Math.abs(c))); }))),
           multi && globalAgg.naive.costs[0] - globalTotals.costs[0] >= 1 && e("p", { className:"hint", style:{ marginBottom:24 } },
             "The total counts shared usage once. Added up separately, the use cases would cost " + money(globalAgg.naive.costs[0]) + " in year 1."),
+          multi && model !== "data_services" && e("p", { className:"hint", style:{ marginBottom:24 } },
+            "Volume discounts apply to the combined usage of all use cases, so changing one can lower the cost of another."),
           numbersTable(activeCalc.name, "Usage type", activeCalc.results, activeModel.fee ? "Total before licenses and included credits" : "Total", activeCalc.totals)
         )
       ),
