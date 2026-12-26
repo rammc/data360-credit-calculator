@@ -4,7 +4,8 @@ Rate Card
 A quantity of Data Services Credits or Data Services Credits for Sandbox (collectively, “Data Cloud Credits”) is
 included with certain Services as set forth on the applicable Order Form. Data Cloud Credits must be used before the
 Order End Date set forth in the Usage Details table on the Order Form and no rollover will be permitted. Customer
-consumes Data Cloud Credits at the applicable multiplier rate based on the Usage Type identified below.
+consumes Data Cloud Credits at the applicable multiplier rate based on the Usage Type identified below. For clarity,
+the multiplier rates set forth below will not increase.
 Category Usage Type* Unit Production Sandbox
 Batch Streaming Batch Streaming
 Internal Data Pipeline Included (0) Included (0)
@@ -57,7 +58,7 @@ Use of any pilot features in conjunction with the Services may consume Data Serv
 referenced in the applicable pilot terms agreed to by Customer for such pilot.
 Additional information about usage types can be found at:
 https://help.salesforce.com/s/articleView?id=sf.c360_a_data_usage_types.htm&type=5
-Last Updated August 2025. Technical restrictions may apply.
-© 2023 Salesforce, Inc. Salesforce and any Salesforce product names referenced in this document are the trademarks of Salesforce, Inc. The Salesforce Cloud logo and other
-creative assets are owned and protected under copyright and/or trademark law. For more information, please visit www.salesforce.com.
+Last Updated November 2026. Technical restrictions may apply.
+© 2023 Salesforce, Inc. Salesforce and any Salesforce product names referenced in this document are the trademarks of Salesforce, Inc. The Salesforce Cloud logo and other creative assets
+are owned and protected under copyright and/or trademark law. For more information, please visit www.salesforce.com.
 
