@@ -12,6 +12,7 @@ Salesforce Data 360 operates on a consumption-based pricing model where differen
 
 This calculator helps architects, consultants, and business users:
 
+- **Get a first estimate in three questions** — Goals, number of customers, and reaction speed are enough; refine the details afterwards
 - **Start from templates** — 11 pre-configured scenarios for common Data 360 use cases (from CDP setup to AI-powered service agents)
 - **AI-powered configuration** — Describe your use case in plain language and let Claude configure the calculator automatically
 - **Compare contract models** side by side: Flex Credits, Profiles, Enterprise Profiles, and the earlier Data Services Credits
@@ -101,13 +102,15 @@ Year N+1 = Year N × (1 + Growth Rate)
 
 Visit **[rammc.github.io/data360-credit-calculator](https://rammc.github.io/data360-credit-calculator/)** — nothing to install.
 
-The calculator opens with a **template lobby** — pick a pre-configured scenario or start blank. You can add multiple use cases and compare them side by side.
+The start page asks **three questions**: what you want to achieve, how many customers you have, and how quickly you must react. It turns the answers into use cases at Flex Credits list prices and shows its assumptions. **Refine this estimate** opens them with every volume editable.
+
+You can also start from a template, describe your project to Claude, or begin with an empty estimate.
 
 ### Use Case Templates
 
 11 templates cover common Data 360 scenarios:
 
-**Getting Started:**
+**Common projects:**
 - Proactive Service
 - Personalized Marketing Journey
 - Lead & Opportunity Scoring
@@ -129,7 +132,7 @@ Each template pre-configures relevant usage types with realistic volumes for a m
 Describe your use case in plain language and let Claude configure the calculator for you. This feature requires an Anthropic API key (BYOK).
 
 1. Click ⚙ in the header and enter your Anthropic API key
-2. Use the "Describe your use case" card in the lobby
+2. Use "Describe it in your own words" on the start page
 3. Describe what you want to achieve — the more specific, the better
 4. Claude selects usage types and estimates volumes based on your description
 
@@ -142,7 +145,7 @@ Describe your use case in plain language and let Claude configure the calculator
 You can configure multiple use cases in parallel (e.g., "Proactive Service" + "Lead Scoring") and see:
 - Total credits and costs aggregated across all use cases
 - A comparison table showing each use case's contribution
-- Credit distribution breakdown by use case and by usage type
+- Where the money goes, by use case or by usage type
 
 ### Save and Share
 

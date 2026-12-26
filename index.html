@@ -19,943 +19,326 @@
     } catch(e) {}
   })();
   </script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='-42 -42 84 84'%3E%3Crect x='-42' y='-42' width='84' height='84' rx='16' fill='%230c1424'/%3E%3Cellipse cx='0' cy='0' rx='30' ry='30' fill='none' stroke='%2300d2d2' stroke-width='3'/%3E%3Ccircle cx='0' cy='0' r='16' fill='rgba(0,210,210,0.08)'/%3E%3Ctext x='0' y='5' text-anchor='middle' font-family='sans-serif' font-size='13' font-weight='700' fill='%2300d2d2'%3E360%3C/text%3E%3Ccircle cx='26' cy='-14' r='3' fill='%230088ff'/%3E%3Ccircle cx='-8' cy='29' r='2.5' fill='%2300d2d2'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='17' fill='%232b3ff2'/%3E%3Cpath d='M17 17V6a11 11 0 1 1-11 11z' fill='%23fff'/%3E%3Cpath d='M14 14V6.4A11 11 0 0 0 6.4 14z' fill='%23ffd53d'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
 
     :root {
       color-scheme: light dark;
-      --bg: light-dark(#fafaf7, #0a0e17);
-      --surface: light-dark(#ffffff, rgba(255,255,255,0.03));
-      --surface-hover: light-dark(#f5f5f1, rgba(255,255,255,0.05));
-      --border: light-dark(rgba(0,0,0,0.08), rgba(255,255,255,0.08));
-      --border-subtle: light-dark(rgba(0,0,0,0.04), rgba(255,255,255,0.04));
-      --text: light-dark(#1a1a1a, #e8eaed);
-      --text-muted: light-dark(rgba(0,0,0,0.55), rgba(255,255,255,0.45));
-      --text-faint: light-dark(rgba(0,0,0,0.4), rgba(255,255,255,0.3));
-      --text-ghost: light-dark(rgba(0,0,0,0.2), rgba(255,255,255,0.15));
-      --accent: light-dark(#007f7f, #00d2d2);
-      --accent-muted: light-dark(rgba(0,127,127,0.85), rgba(0,210,210,0.6));
-      --accent-bg: light-dark(rgba(0,127,127,0.08), rgba(0,210,210,0.08));
-      --accent-border: light-dark(rgba(0,127,127,0.25), rgba(0,210,210,0.2));
-      --blue: light-dark(#0066cc, #0088ff);
-      --purple: light-dark(#6240e0, #7c4dff);
-      --glow-1: light-dark(transparent, rgba(0,210,210,0.05));
-      --glow-2: light-dark(transparent, rgba(0,136,255,0.03));
-      --chart-grid: light-dark(rgba(0,0,0,0.04), rgba(255,255,255,0.05));
-      --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-      --radius: 12px;
-      --radius-sm: 8px;
+      --bg: light-dark(#ffffff, #0e1020);
+      --surface: light-dark(#f3f4f8, #191c31);
+      --raised: light-dark(#ffffff, #23273f);
+      --border: light-dark(#dcdfe9, #30354f);
+      --control: light-dark(#8b90a8, #747a99);
+      --text: light-dark(#11142b, #f1f2f9);
+      --text-muted: light-dark(#565b75, #a9aec8);
+      --accent: light-dark(#2b3ff2, #98a3ff);
+      --accent-soft: light-dark(#e9ebff, #262c5c);
+      --fill: light-dark(#2b3ff2, #5767ff);
+      --panel: #2b3ff2;
+      --sun: #ffd53d;
+      --danger: light-dark(#c0212f, #ff8f98);
+      --font: 'Figtree', system-ui, -apple-system, sans-serif;
+      --radius: 16px;
+      --radius-sm: 10px;
     }
     html[data-theme="light"] { color-scheme: light; }
     html[data-theme="dark"] { color-scheme: dark; }
 
     body {
-      font-family: var(--font-body);
-      background: var(--bg);
-      background-image:
-        radial-gradient(ellipse at 20% 0%, var(--glow-1) 0%, transparent 60%),
-        radial-gradient(ellipse at 80% 100%, var(--glow-2) 0%, transparent 50%);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
+      font: 16px/1.5 var(--font); background: var(--bg); color: var(--text);
+      min-height: 100vh; overflow-x: clip; -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
     }
-
-    .container { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--accent); }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px); }
+    :is(button, input, select, textarea, summary, a, [role="switch"]):focus-visible {
+      outline: 3px solid var(--accent); outline-offset: 2px;
+    }
+    .visually-hidden { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
     /* Header */
-    .header {
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      padding: 28px 0;
-      margin-bottom: 36px;
+    .header-inner { display: flex; align-items: center; gap: 12px; padding: 18px 0; }
+    .logo { width: 34px; height: 34px; flex: none; color: var(--fill); }
+    .brand { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; margin-right: auto; }
+    .icon-btn {
+      position: relative; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none;
+      color: var(--text-muted); display: grid; place-items: center; flex: none;
     }
-    .header-inner { display: flex; align-items: center; gap: 16px; }
-    .logo {
-      width: 44px; height: 44px; border-radius: 12px;
-      background: #0c1424; border: 1px solid rgba(0,210,210,0.2);
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; overflow: hidden;
-    }
-    .logo svg { display: block; }
-    .header h1 {
-      font-size: clamp(18px, 3vw, 22px); font-weight: 700; letter-spacing: -0.03em;
-      background: linear-gradient(90deg, var(--text), var(--text-muted));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .header .subtitle { font-size: 12px; color: var(--text-faint); margin-top: 2px; }
+    .icon-btn:hover { background: var(--surface); color: var(--text); }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .key-indicator { position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 2px var(--bg); }
 
-    /* Labels & Inputs */
-    .label {
-      display: block; font-size: 11px; color: var(--text-muted);
-      text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500;
-      margin-bottom: 5px;
-    }
-    .input, .select {
-      width: 100%; background: light-dark(rgba(0,0,0,0.04), rgba(255,255,255,0.06));
-      border: 1px solid var(--border); border-radius: var(--radius-sm);
-      padding: 9px 12px; color: var(--text);
-      font: 13px/1.4 var(--font-mono); outline: none;
-      transition: border-color 0.2s;
-    }
-    .input:focus, .select:focus { border-color: var(--accent); }
-    .input::placeholder { color: var(--text-ghost); }
-    .select { cursor: pointer; appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-      background-repeat: no-repeat; background-position: right 10px center;
-      padding-right: 30px;
-    }
-    .select option { background: light-dark(#ffffff, #1a1f2e); color: var(--text); }
+    /* Type */
+    .hero-title { font-size: clamp(34px, 5vw, 56px); font-weight: 800; line-height: 1.03; letter-spacing: -0.035em; text-wrap: balance; }
+    .hero-sub { font-size: 18px; color: var(--text-muted); margin: 14px 0 40px; max-width: 48ch; }
+    .h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 750; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .h3, .question { font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+    .sub { color: var(--text-muted); margin-bottom: 16px; max-width: 65ch; }
+    .hint { font-size: 14px; line-height: 1.55; color: var(--text-muted); max-width: 75ch; }
+    .label, .modal-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
 
-    /* Intro */
-    .intro {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px 24px; margin-bottom: 32px;
-      font-family: var(--font-body); font-size: 13px; line-height: 1.7;
-      color: var(--text-muted);
-    }
-    .intro p { margin-bottom: 8px; }
-    .intro p:last-child { margin-bottom: 0; }
-    .intro strong { color: var(--text); font-weight: 600; }
+    /* Page grid */
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 390px); gap: clamp(28px, 5vw, 72px); align-items: start; padding: 28px 0 56px; }
+    .block { margin-top: 56px; }
+    fieldset { border: 0; }
+    .quick fieldset { margin-bottom: 36px; }
 
-    /* Top bar: global params */
-    .top-bar {
-      display: grid; grid-template-columns: 2fr 1fr 1fr;
-      gap: 16px; margin-bottom: 32px; align-items: end;
+    /* Result panel */
+    .panel {
+      position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto;
+      color-scheme: light; background: var(--panel); color: #fff; border-radius: 24px; padding: 28px;
+      scrollbar-width: thin; scrollbar-color: #8b97ff transparent;
     }
-    .cost-group { display: flex; }
-    .cost-group .select {
-      width: 76px; flex-shrink: 0;
-      border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-      border-right: none;
-    }
-    .cost-group .input {
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    }
-    @media (max-width: 640px) {
-      .top-bar { grid-template-columns: 1fr; }
-    }
+    .panel :focus-visible { outline-color: var(--sun); }
+    .panel-label { font-weight: 600; }
+    .panel-total { font-size: clamp(44px, 5vw, 58px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; margin: 2px 0 8px; overflow-wrap: anywhere; }
+    .panel-total.long { font-size: 38px; }
+    .panel-note { font-size: 15px; line-height: 1.45; color: #dfe2ff; }
+    .panel h3 { font-size: 16px; font-weight: 700; margin: 26px 0 10px; }
+    .years { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #6a78ff; }
+    .years dt { font-size: 14px; color: #dfe2ff; }
+    .years dd { font-weight: 700; }
+    .bar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; font-size: 15px; line-height: 1.35; margin-bottom: 11px; }
+    .bar-row b { font-weight: 700; }
+    .bar-row i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: #fff; min-width: 3px; transition: width 0.35s ease; }
+    .bar-row:first-of-type i { background: var(--sun); }
+    .tip { margin-top: 22px; padding: 16px; border-radius: var(--radius); background: var(--sun); color: #11142b; font-size: 15px; line-height: 1.45; }
+    .tip button { margin-top: 8px; padding: 0; min-height: 32px; border: 0; background: none; color: #11142b; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .panel .tip :focus-visible { outline-color: #11142b; }
+    .btn-panel { width: 100%; min-height: 52px; margin-top: 20px; border: 0; border-radius: 26px; background: #fff; color: #1a2ac4; font-size: 17px; font-weight: 700; }
+    .btn-panel:hover { background: #e9ebff; }
+    .contract { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; margin: 0 -12px; border-radius: var(--radius-sm); font-size: 15px; cursor: pointer; }
+    .contract:hover { background: #3d50ff; }
+    .contract.selected { background: #fff; color: #11142b; }
+    .contract:focus-within { outline: 3px solid var(--sun); }
+    .contract input { width: 16px; height: 16px; accent-color: var(--panel); }
+    .contract input:focus-visible { outline: none; }
+    .contract b { font-weight: 700; }
+    .contract-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+    .contract-fields .input { background: #fff; color: #11142b; border-color: #fff; }
+    .total-bar { display: none; }
 
-    /* Tabs */
-    .tabs {
-      display: flex; gap: 4px; margin-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0; overflow-x: auto;
-    }
-    .tab {
-      padding: 10px 16px; font-family: var(--font-body);
-      font-size: 13px; font-weight: 500; color: var(--text-muted);
-      cursor: pointer; border-bottom: 2px solid transparent;
-      white-space: nowrap; transition: all 0.2s;
-      display: flex; align-items: center; gap: 8px;
-      background: none; border-top: none; border-left: none; border-right: none;
-    }
-    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-    .tab:hover:not(.active) { color: var(--text); }
-    .tab-close {
-      width: 16px; height: 16px; display: flex; align-items: center;
-      justify-content: center; border-radius: 4px; font-size: 12px;
-      color: var(--text-faint); cursor: pointer; background: none; border: none;
-      padding: 0; font-family: var(--font-body);
-    }
-    .tab-close:hover { background: rgba(255,255,255,0.1); color: var(--text); }
-    .tab-add {
-      padding: 10px 16px; color: var(--accent-muted); cursor: pointer;
-      font-size: 13px; font-weight: 500; white-space: nowrap;
-      background: none; border: none; font-family: var(--font-body);
-    }
-    .tab-add:hover { color: var(--accent); }
+    /* Choices */
+    .picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .picks.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .picks:not(.three) .pick:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .pick { display: flex; gap: 12px; padding: 16px; border-radius: var(--radius); background: var(--surface); box-shadow: inset 0 0 0 1px transparent; cursor: pointer; }
+    .pick:hover { box-shadow: inset 0 0 0 1px var(--control); }
+    .pick.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--fill); }
+    .pick:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .pick input { width: 18px; height: 18px; margin-top: 3px; flex: none; accent-color: var(--fill); }
+    .pick input:focus-visible { outline: none; }
+    .pick b { display: block; font-weight: 700; line-height: 1.35; }
+    .pick small { display: block; font-size: 14px; line-height: 1.4; color: var(--text-muted); margin-top: 2px; }
+    .count { display: flex; flex-wrap: wrap; gap: 10px; }
+    .count .input { width: 200px; min-height: 52px; font-size: 22px; font-weight: 700; }
+    .chip { min-height: 44px; padding: 0 18px; border: 0; border-radius: 26px; background: var(--surface); font-weight: 600; font-size: 15px; }
+    .chip:hover { box-shadow: inset 0 0 0 1px var(--control); }
+    .chip[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--fill); }
 
-    /* Cards */
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px 22px; position: relative; overflow: hidden;
+    /* Inputs */
+    .input, .select, .modal-input, .ai-textarea {
+      width: 100%; min-height: 46px; padding: 9px 14px; font-size: 16px; background: var(--raised);
+      border: 1px solid var(--control); border-radius: var(--radius-sm);
     }
-    .card-accent {
-      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    .select {
+      appearance: none; padding-right: 36px; cursor: pointer; background-repeat: no-repeat; background-position: right 12px center;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23808599' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     }
-    .card-label {
-      font-size: 11px; color: var(--text-muted); text-transform: uppercase;
-      letter-spacing: 0.08em; font-weight: 500; margin-bottom: 14px;
-    }
-    .card-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .card-year { font-size: 10px; color: var(--text-faint); margin-bottom: 4px; }
-    .card-value {
-      font: 600 18px/1.2 var(--font-mono); color: var(--text); letter-spacing: -0.02em;
-    }
-    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-    @media (max-width: 640px) { .summary-grid { grid-template-columns: 1fr; } }
+    .select option { background: var(--raised); color: var(--text); }
+    ::placeholder { color: var(--text-muted); opacity: 1; }
+    .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .cost-group { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
+    .pct-wrap, .bc-money-wrap { position: relative; }
+    .pct-sign, .bc-money-sign { position: absolute; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    .pct-sign { right: 14px; } .bc-money-sign { left: 14px; }
+    .pct-wrap .input { padding-right: 34px; } .bc-money-wrap .input { padding-left: 40px; }
 
-    /* Distribution bar */
-    .dist-bar { display: flex; border-radius: 6px; overflow: hidden; height: 28px; margin-bottom: 10px; }
-    .dist-bar > div { transition: width 0.5s ease; min-width: 0; }
-    .dist-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; }
-    .dist-legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); }
-    .dist-legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
-    .dist-legend-val { font-family: var(--font-mono); color: var(--text-muted); }
+    /* Buttons */
+    .btn-primary, .btn-ai { min-height: 46px; padding: 0 22px; border: 0; border-radius: 23px; background: var(--fill); color: #fff; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+    :is(.btn-primary, .btn-ai):hover { filter: brightness(1.12); }
+    .btn-ai:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ghost { min-height: 46px; padding: 0 20px; border: 1px solid var(--control); border-radius: 23px; background: none; font-weight: 600; }
+    .btn-ghost:hover { background: var(--surface); }
+    .btn-link { min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent); font-size: 15px; font-weight: 600; }
+    .btn-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-    /* Category heading */
-    .cat-heading {
-      font-size: 11px; font-weight: 600; color: var(--accent-muted);
-      text-transform: uppercase; letter-spacing: 0.1em;
-      margin-bottom: 10px; padding-left: 2px;
-    }
+    /* Templates */
+    .tpls { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px; margin-bottom: 28px; }
+    .tpl { display: flex; flex-direction: column; text-align: left; padding: 20px; border: 0; border-radius: var(--radius); background: var(--surface); }
+    .tpl:hover { background: var(--accent-soft); }
+    .tpl b { font-size: 17px; font-weight: 700; line-height: 1.3; }
+    .tpl span { font-size: 15px; line-height: 1.45; color: var(--text-muted); margin: 6px 0 16px; }
+    .tpl em { font-style: normal; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin-top: auto; }
+    .tpl em small { font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--text-muted); }
 
-    /* Usage row */
-    .usage-row {
-      border: 1px solid rgba(255,255,255,0.06); border-radius: var(--radius);
-      padding: 16px 20px; margin-bottom: 10px; transition: all 0.3s ease;
-    }
-    .usage-row.active {
-      background: rgba(0,210,210,0.04); border-color: var(--accent-border);
-      opacity: 1;
-    }
-    .usage-row:not(.active) { opacity: 0.5; }
-    .usage-header { display: flex; align-items: center; gap: 12px; }
-    .usage-name { font-weight: 600; font-size: 14px; color: var(--text); letter-spacing: -0.01em; }
-    .usage-desc { font-size: 11px; color: var(--text-faint); margin-top: 2px; }
-    .usage-badge {
-      font: 12px/1 var(--font-mono); color: var(--accent-muted);
-      background: var(--accent-bg); padding: 4px 10px;
-      border-radius: 6px; white-space: nowrap; flex-shrink: 0;
-    }
-    .usage-params {
-      display: grid; grid-template-columns: 1fr 1fr 1fr;
-      gap: 12px; margin-top: 14px;
-    }
-    @media (max-width: 640px) { .usage-params { grid-template-columns: 1fr; } }
-
-    /* Options within a usage type */
-    .usage-options { border: none; margin-top: 14px; min-width: 0; }
-    .usage-options-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .usage-option {
-      display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
-      padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
-      font-family: var(--font-body); font-size: 13px; color: var(--text);
-    }
-    .usage-option:hover { background: var(--surface-hover); }
-    .usage-option.selected { border-color: var(--accent); background: var(--accent-bg); }
-    .usage-option:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .usage-option input { accent-color: var(--accent); margin: 0; }
-    .usage-option-hint, .rate-card-note {
-      margin-top: 8px; font-family: var(--font-body); font-size: 12px; line-height: 1.6; color: var(--text-muted);
-    }
-
-    /* Contract models */
-    .models { border: none; margin-bottom: 28px; min-width: 0; }
-    .models-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .model {
-      display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; cursor: pointer;
-      border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
-      font-family: var(--font-body); color: var(--text);
-    }
-    .model:hover { background: var(--surface-hover); }
-    .model.selected { border-color: var(--accent); background: var(--accent-bg); }
-    .model:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .model input { accent-color: var(--accent); margin: 0 8px 0 0; }
-    .model-name { font-size: 14px; font-weight: 600; }
-    .model-hint { font-size: 12px; line-height: 1.5; color: var(--text-muted); }
-    .model-cost { margin-top: auto; padding-top: 6px; font-family: var(--font-mono); font-size: 16px; font-weight: 600; }
-    .model-cost small { font-family: var(--font-body); font-size: 12px; font-weight: 400; color: var(--text-muted); }
-    .model-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
-    .rate-card-note a { color: var(--accent); }
-    @media (max-width: 860px) { .models-grid { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 460px) { .models-grid, .model-fields { grid-template-columns: 1fr; } }
-
-    /* Save & share */
-    .workspace-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 20px; }
-    .workspace-bar .back-to-lobby { margin: 0; }
-    .saved-hint { margin-left: auto; font-family: var(--font-body); font-size: 12px; color: var(--text-muted); }
-    .share-btn {
-      padding: 8px 14px; border: 1px solid var(--accent-border); border-radius: var(--radius-sm);
-      background: var(--accent-bg); color: var(--text); cursor: pointer;
-      font-family: var(--font-body); font-size: 13px; font-weight: 500;
-    }
-    .share-btn:hover { border-color: var(--accent); }
-    .notice-action {
-      margin-left: 10px; padding: 0; background: none; border: none; cursor: pointer;
-      color: var(--accent); font: inherit; text-decoration: underline;
-    }
-
-    /* Usage info panel */
-    .usage-info-toggle {
-      font-family: var(--font-body); font-size: 11px; color: var(--accent-muted);
-      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-      margin-top: 4px; background: none; border: none; padding: 0;
-    }
-    .usage-info-toggle:hover { color: var(--accent); }
-    .usage-info-panel {
-      margin-top: 12px; padding: 16px;
-      background: rgba(255,255,255,0.02); border: 1px solid var(--border);
-      border-radius: var(--radius-sm); font-family: var(--font-body);
-      font-size: 12px; line-height: 1.7; color: var(--text-muted);
-    }
-    .usage-info-panel strong { color: var(--text); font-weight: 600; }
-    .usage-info-examples { margin: 8px 0; padding-left: 16px; }
-    .usage-info-examples li { margin-bottom: 4px; color: var(--text-muted); }
-    .usage-info-volume {
-      margin-top: 10px; padding: 10px 14px;
-      background: var(--accent-bg); border: 1px solid var(--accent-border);
-      border-radius: 6px; font-size: 12px; color: var(--text);
-    }
-    .usage-info-volume .volume-label {
-      font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;
-      color: var(--accent-muted); font-weight: 600; margin-bottom: 4px;
-    }
-
-    /* Toggle */
-    .toggle {
-      width: 42px; height: 24px; border-radius: 12px; border: none;
-      cursor: pointer; position: relative; transition: background 0.2s;
-      flex-shrink: 0; background: light-dark(rgba(0,0,0,0.18), rgba(255,255,255,0.12));
-    }
-    .toggle.on { background: var(--accent); }
-    .toggle-dot {
-      width: 18px; height: 18px; border-radius: 9px; background: #fff;
-      position: absolute; top: 3px; left: 3px; transition: left 0.2s;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-    }
+    /* Workspace */
+    .workspace-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+    .notice { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; margin-bottom: 20px; border-radius: var(--radius-sm); background: var(--accent-soft); font-size: 15px; }
+    .notice > div { flex: 1; }
+    .notice .btn-link { margin-left: 10px; text-decoration: underline; }
+    .close { width: 32px; height: 32px; flex: none; border: 0; border-radius: 50%; background: none; font-size: 20px; line-height: 1; }
+    .close:hover { background: var(--border); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .tab { display: inline-flex; align-items: center; max-width: 100%; border-radius: 22px; background: var(--surface); }
+    .tab > button:first-child { min-height: 44px; padding: 0 18px; border: 0; background: none; border-radius: 22px; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tab.active { background: var(--text); color: var(--bg); }
+    .tab .close { margin: 0 6px 0 -10px; }
+    .tab-add { min-height: 44px; padding: 0 16px; }
+    .name-input { width: 100%; border: 0; border-bottom: 2px solid var(--border); background: none; padding: 4px 0 8px; font-size: clamp(26px, 3.5vw, 36px); font-weight: 800; letter-spacing: -0.025em; border-radius: 0; }
+    .name-input:hover { border-color: var(--control); }
+    .name-input:focus { outline: none; border-color: var(--fill); }
+    .cat { margin-top: 34px; }
+    .cat > .h3 { margin-bottom: 8px; }
+    .usage-row { border-top: 1px solid var(--border); padding: 14px 0; }
+    .usage-row.active { border: 0; background: var(--surface); border-radius: var(--radius); padding: 20px; margin: 8px 0; }
+    .usage-row.active + .usage-row:not(.active) { border-top: 0; }
+    .usage-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; align-items: start; }
+    .usage-name { font-weight: 700; line-height: 1.5; }
+    .usage-desc { font-size: 15px; line-height: 1.4; color: var(--text-muted); }
+    .usage-badge { font-size: 14px; color: var(--text-muted); padding-top: 2px; white-space: nowrap; }
+    .usage-row.active .usage-badge { color: var(--text); font-weight: 600; }
+    .usage-options { margin-top: 18px; }
+    .usage-options-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .usage-option { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--border); font-size: 15px; font-weight: 600; cursor: pointer; }
+    .usage-option:hover { box-shadow: inset 0 0 0 1px var(--control); }
+    .usage-option.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--fill); }
+    .usage-option:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .usage-option input { accent-color: var(--fill); }
+    .usage-option input:focus-visible { outline: none; }
+    .usage-params { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    .usage-info-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 15px; color: var(--text-muted); max-width: 70ch; }
+    .usage-info-panel strong { color: var(--text); }
+    .usage-info-panel ul { margin: 8px 0 8px 20px; }
+    .toggle { position: relative; width: 44px; height: 26px; border: 0; border-radius: 13px; background: var(--control); flex: none; transition: background 0.2s; }
+    .toggle::after { content: ""; position: absolute; inset: -9px 0; }
+    .toggle.on { background: var(--fill); }
+    .toggle-dot { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left 0.2s; }
     .toggle.on .toggle-dot { left: 21px; }
+    .shared-toggle-row { display: flex; align-items: center; gap: 14px; margin-top: 18px; font-size: 15px; }
+    .shared-toggle-label { font-weight: 600; }
 
-    /* Table */
-    .table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; }
-    .table th {
-      text-align: left; padding: 8px 12px; font-family: var(--font-body);
-      font-size: 10px; color: var(--text-muted); text-transform: uppercase;
-      letter-spacing: 0.06em; font-weight: 600;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-    }
-    .table th.right, .table td.right { text-align: right; }
-    .table td { padding: 10px 12px; color: var(--text-muted); border-bottom: 1px solid var(--border-subtle); }
-    .table td.name { font-family: var(--font-body); font-weight: 500; }
-    .table td.accent { color: rgba(0,210,210,0.8); }
-    .table tr.total td { border-top: 2px solid light-dark(rgba(0,0,0,0.2), rgba(255,255,255,0.15)); font-weight: 700; border-bottom: none; }
-    .table tr.total td.accent { color: var(--accent); }
+    /* Details and tables */
+    .fold { border-top: 1px solid var(--border); }
+    .fold:last-of-type { border-bottom: 1px solid var(--border); }
+    .fold > summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; cursor: pointer; list-style: none; font-size: 18px; font-weight: 700; }
+    .fold > summary::-webkit-details-marker { display: none; }
+    .fold > summary::after { content: ""; width: 9px; height: 9px; margin-right: 6px; border: solid var(--text-muted); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); flex: none; transition: transform 0.2s; }
+    .fold[open] > summary::after { transform: rotate(-135deg); }
+    .fold > summary small { font-size: 15px; font-weight: 500; color: var(--text-muted); display: block; }
+    .fold-body { padding-bottom: 28px; }
+    .fold ul { padding-left: 20px; color: var(--text-muted); font-size: 15px; }
+    .fold li { margin-bottom: 6px; }
+    .table-wrap { overflow-x: auto; margin-bottom: 18px; }
+    .table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .table caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
+    .table th { text-align: left; font-size: 14px; font-weight: 600; color: var(--text-muted); padding: 8px 12px 8px 0; border-bottom: 1px solid var(--control); white-space: nowrap; }
+    .table td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border); }
+    .table .right { text-align: right; white-space: nowrap; }
+    .table :is(th, td):last-child { padding-right: 0; }
+    .table td.name { font-weight: 600; min-width: 150px; }
+    .table tr.total td { font-weight: 800; border-bottom: 0; }
+    .shared-badge { color: var(--text-muted); font-weight: 500; }
 
-    /* Section heading */
-    .section-title {
-      font-size: clamp(14px, 2vw, 16px); font-weight: 600; color: var(--text-muted);
-      letter-spacing: -0.01em; margin: 0 0 6px 0;
-    }
-    .section-sub { font-size: 12px; color: var(--text-faint); margin-bottom: 20px; }
+    /* AI assistant */
+    .ai-card { padding: clamp(20px, 3vw, 28px); border-radius: var(--radius); background: var(--surface); }
+    .ai-mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .ai-mode-tab { min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: none; font-size: 15px; font-weight: 600; color: var(--text-muted); }
+    .ai-mode-tab.active { background: var(--raised); color: var(--text); }
+    .ai-card-desc { margin-bottom: 14px; color: var(--text-muted); }
+    .ai-textarea { min-height: 120px; line-height: 1.5; resize: vertical; }
+    .ai-actions, .guided-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 14px; }
+    .ai-hint { font-size: 14px; color: var(--text-muted); }
+    .ai-error, .modal-error.visible { color: var(--danger); font-size: 15px; margin-top: 8px; }
+    .modal-error { display: none; } .modal-error.visible { display: block; }
+    .spinner { width: 16px; height: 16px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .conv-turn { margin-bottom: 10px; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--raised); }
+    .conv-turn.user { background: var(--accent-soft); }
+    .conv-turn-label { font-size: 14px; font-weight: 700; }
+    .conv-turn-content { white-space: pre-wrap; }
+    .guided-thinking { display: flex; align-items: center; gap: 10px; padding: 12px 0; color: var(--text-muted); }
+
+    /* Business case */
+    .bc-section-heading { font-size: 17px; font-weight: 700; margin: 28px 0 12px; }
+    .bc-input-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end; }
+    .bc-uc-benefit-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 10px; align-items: center; margin-bottom: 8px; }
+    .bc-uc-benefit-row.head { font-size: 14px; font-weight: 600; color: var(--text-muted); }
+    .bc-uc-name { font-weight: 600; overflow-wrap: anywhere; }
+    .bc-advanced-toggle { min-height: 32px; margin-bottom: 10px; padding: 0; border: 0; background: none; color: var(--accent); font-size: 15px; font-weight: 600; }
+    .bc-advanced-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .bc-metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 28px 0 12px; }
+    .bc-metric, .bc-chart-card, .bc-empty { background: var(--surface); border-radius: var(--radius); padding: 18px 20px; }
+    .bc-metric-label, .bc-chart-label { font-weight: 600; }
+    .bc-metric-value { font-size: clamp(24px, 3vw, 34px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+    .bc-metric-value.negative { color: var(--danger); }
+    .bc-metric-sub { font-size: 14px; color: var(--text-muted); }
+    .bc-chart-card { margin-bottom: 12px; }
+    .bc-chart-container { position: relative; height: 260px; margin-top: 12px; }
+
+    /* Settings and help */
+    .settings-dialog { margin: auto; width: calc(100% - 32px); max-width: 520px; border: 0; border-radius: 24px; background: var(--bg); color: var(--text); padding: 26px; box-shadow: 0 24px 80px rgba(10, 12, 40, 0.35); }
+    .settings-dialog::backdrop { background: rgba(10, 12, 40, 0.55); }
+    .settings-dialog-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .settings-dialog-title { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
+    .settings-dialog-title svg { display: none; }
+    .settings-dialog-close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; font-size: 24px; line-height: 1; }
+    .settings-dialog-close:hover { background: var(--surface); }
+    .modal-text { font-size: 15px; color: var(--text-muted); margin-bottom: 10px; }
+    .modal-input-group { margin: 18px 0; }
+    .modal-input.error { border-color: var(--danger); }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .modal-status { margin-top: 14px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--accent-soft); font-size: 15px; }
+    .modal-link { display: inline-block; margin-top: 16px; font-size: 15px; }
 
     /* Footer */
-    .footer {
-      margin-top: 40px; padding-top: 24px;
-      border-top: 1px solid rgba(255,255,255,0.06);
-      font-size: 12px; color: var(--text-faint); line-height: 1.7;
-    }
-    .footer strong { color: var(--text-muted); }
-    .footer a { color: var(--accent); text-decoration: none; }
-    .footer a:hover { text-decoration: underline; }
-    .footer .tm { margin-top: 4px; font-size: 11px; color: var(--text-ghost); }
+    .footer { margin-top: 56px; padding: 28px 0 40px; border-top: 1px solid var(--border); font-size: 14px; line-height: 1.6; color: var(--text-muted); }
+    .footer > * { max-width: 95ch; margin-bottom: 10px; }
 
-    /* Percent suffix */
-    .pct-wrap { position: relative; }
-    .pct-wrap .pct-sign {
-      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-      color: var(--text-faint); font: 12px var(--font-mono); pointer-events: none;
-    }
-    .pct-wrap .input { padding-right: 28px; }
-
-    /* Responsive table scroll */
-    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-
-    /* Template dialog */
-    .template-dialog {
-      margin-bottom: 24px; padding: 24px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-    }
-    .template-dialog-header {
-      font-family: var(--font-body); font-size: 15px; font-weight: 600;
-      color: var(--text); margin-bottom: 6px;
-    }
-    .template-dialog-hint {
-      font-family: var(--font-body); font-size: 12px; color: var(--text-faint);
-      line-height: 1.6; margin-bottom: 20px;
-    }
-    .template-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 640px) { .template-grid { grid-template-columns: 1fr; } }
-    .template-card {
-      padding: 16px; background: rgba(255,255,255,0.02);
-      border: 1px solid var(--border); border-radius: var(--radius);
-      cursor: pointer; transition: all 0.2s;
-    }
-    .template-card:hover {
-      border-color: var(--accent-border); background: rgba(0,210,210,0.03);
-    }
-    .template-card-name {
-      font-family: var(--font-body); font-size: 14px; font-weight: 600;
-      color: var(--text); margin-bottom: 6px;
-    }
-    .template-card-desc {
-      font-family: var(--font-body); font-size: 12px; color: var(--text-muted);
-      line-height: 1.6; margin-bottom: 10px;
-    }
-    .template-card-tags { display: flex; flex-wrap: wrap; gap: 4px; }
-    .template-card-tag {
-      font-family: var(--font-mono); font-size: 10px; color: var(--accent-muted);
-      background: var(--accent-bg); padding: 2px 8px; border-radius: 4px; white-space: nowrap;
-    }
-    .template-blank-link {
-      display: block; text-align: center; margin-top: 16px;
-      font-family: var(--font-body); font-size: 12px; color: var(--text-faint);
-      cursor: pointer; background: none; border: none;
-    }
-    .template-blank-link:hover { color: var(--text); }
-    .template-category {
-      font-family: var(--font-body); font-size: 11px; font-weight: 600;
-      color: var(--accent-muted); text-transform: uppercase; letter-spacing: 0.08em;
-      margin-top: 20px; margin-bottom: 12px; padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
-    }
-    .template-category:first-of-type { margin-top: 0; }
-
-    /* Template banner */
-    .template-banner {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 10px 16px; margin-bottom: 16px;
-      background: var(--accent-bg); border: 1px solid var(--accent-border);
-      border-radius: var(--radius-sm); font-family: var(--font-body);
-      font-size: 12px; color: var(--text-muted); line-height: 1.5;
-    }
-    .template-banner strong { color: var(--text); }
-    .template-banner-close {
-      background: none; border: none; color: var(--text-faint); cursor: pointer;
-      font-size: 14px; padding: 2px 6px; border-radius: 4px; flex-shrink: 0;
-    }
-    .template-banner-close:hover { background: rgba(255,255,255,0.1); color: var(--text); }
-
-    /* Lobby */
-    .lobby-section { margin-bottom: 40px; }
-    .lobby-heading {
-      font-family: var(--font-body); font-size: 20px; font-weight: 600;
-      color: var(--text); letter-spacing: -0.02em; margin-bottom: 8px;
-    }
-    .lobby-subheading {
-      font-family: var(--font-body); font-size: 13px; color: var(--text-muted);
-      line-height: 1.6; margin-bottom: 28px;
-    }
-    .lobby-template-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
-    @media (max-width: 900px) { .lobby-template-grid { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 640px) { .lobby-template-grid { grid-template-columns: 1fr; } }
-    .template-card-estimate {
-      font-family: var(--font-mono); font-size: 11px; color: var(--text-faint);
-      margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);
-    }
-    .blank-card {
-      padding: 18px 22px; background: transparent;
-      border: 1.5px dashed rgba(255,255,255,0.15); border-radius: var(--radius);
-      cursor: pointer; transition: all 0.2s;
-      display: flex; align-items: center; gap: 14px; margin-bottom: 28px;
-    }
-    .blank-card:hover {
-      border-color: var(--accent-border); background: rgba(0,210,210,0.03);
-    }
-    .blank-card-icon {
-      width: 36px; height: 36px; border-radius: 8px;
-      background: rgba(255,255,255,0.05); display: flex;
-      align-items: center; justify-content: center;
-      font-size: 18px; color: var(--text-faint); flex-shrink: 0;
-    }
-    .blank-card:hover .blank-card-icon { color: var(--accent); background: var(--accent-bg); }
-    .blank-card-name {
-      font-family: var(--font-body); font-size: 14px; font-weight: 600;
-      color: var(--text); margin-bottom: 2px;
-    }
-    .blank-card-desc {
-      font-family: var(--font-body); font-size: 12px; color: var(--text-faint);
-    }
-    .back-to-lobby {
-      font-family: var(--font-body); font-size: 12px; color: var(--text-faint);
-      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-      margin-bottom: 20px; transition: color 0.2s; background: none; border: none;
-    }
-    .back-to-lobby:hover { color: var(--text); }
-
-    /* Settings */
-    .settings-toggle {
-      background: var(--surface); border: 1px solid var(--border);
-      color: var(--text-faint); width: 36px; height: 36px; border-radius: 10px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      transition: all 0.2s; margin-left: auto; flex-shrink: 0; position: relative;
-    }
-    .settings-toggle:hover { color: var(--text); border-color: var(--accent-border); background: var(--accent-bg); }
-    .settings-toggle .key-indicator {
-      position: absolute; top: 4px; right: 4px; width: 7px; height: 7px;
-      border-radius: 50%; background: #4caf50;
-    }
-    .modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      z-index: 1000; align-items: center; justify-content: center;
-      backdrop-filter: blur(8px);
-    }
-    .modal-overlay.visible { display: flex; }
-    .modal {
-      background: #111820; border: 1px solid var(--border); border-radius: 16px;
-      padding: 2rem; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto;
-    }
-    .modal-title {
-      font-family: var(--font-body); font-size: 1.15rem; font-weight: 700;
-      color: var(--text); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;
-    }
-    .modal-title svg { width: 20px; height: 20px; color: var(--accent); }
-    .modal-text {
-      font-family: var(--font-body); font-size: 12px; color: var(--text-faint);
-      line-height: 1.6; margin-bottom: 0.75rem;
-    }
-    .modal-text strong { color: var(--text-muted); }
-    .modal-input-group { margin: 1.25rem 0 0.25rem; }
-    .modal-label {
-      display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase;
-      letter-spacing: 0.06em; font-weight: 500; margin-bottom: 6px;
-    }
-    .modal-input {
-      width: 100%; padding: 0.55rem 0.8rem; background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-sm);
-      color: var(--text); font-family: var(--font-mono); font-size: 0.82rem;
-      outline: none; transition: border-color 0.2s;
-    }
-    .modal-input:focus { border-color: var(--accent); }
-    .modal-input.error { border-color: #ff6b6b; }
-    .modal-error {
-      font-size: 0.72rem; color: #ff6b6b; margin-top: 0.25rem; display: none;
-    }
-    .modal-error.visible { display: block; }
-    .modal-actions {
-      display: flex; gap: 8px; margin-top: 1rem; flex-wrap: wrap;
-    }
-    .modal-status {
-      font-size: 0.78rem; margin-top: 0.75rem; padding: 0.45rem 0.7rem;
-      border-radius: var(--radius-sm); display: none;
-    }
-    .modal-status.visible { display: block; }
-    .modal-status.success { background: rgba(76,175,80,0.1); color: #4caf50; border: 1px solid rgba(76,175,80,0.2); }
-    .modal-status.removed { background: rgba(255,183,77,0.1); color: #ffb74d; border: 1px solid rgba(255,183,77,0.2); }
-    .modal-link {
-      display: block; margin-top: 1rem; font-size: 0.78rem; color: var(--accent);
-      text-decoration: none;
-    }
-    .modal-link:hover { text-decoration: underline; }
-    .btn-primary {
-      background: var(--accent); color: var(--bg); border: none;
-      border-radius: var(--radius-sm); padding: 8px 20px;
-      font-family: var(--font-body); font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: opacity 0.2s;
-    }
-    .btn-primary:hover { opacity: 0.85; }
-    .btn-ghost {
-      background: none; color: var(--text-faint);
-      border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-sm);
-      padding: 8px 16px; font-family: var(--font-body); font-size: 12px;
-      cursor: pointer; transition: all 0.2s;
-    }
-    .btn-ghost:hover { border-color: rgba(255,255,255,0.3); color: var(--text); }
-
-    /* AI card */
-    .ai-card {
-      padding: 22px 24px; background: rgba(124,77,255,0.03);
-      border: 1.5px solid rgba(124,77,255,0.15); border-radius: var(--radius);
-      margin-bottom: 28px;
-    }
-    .ai-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .ai-card-name {
-      font-family: var(--font-body); font-size: 14px; font-weight: 600; color: var(--text);
-    }
-    .ai-card-sparkle { font-size: 16px; }
-    .ai-card-desc {
-      font-family: var(--font-body); font-size: 12px; color: var(--text-muted);
-      line-height: 1.6; margin-bottom: 14px;
-    }
-    .ai-textarea {
-      width: 100%; min-height: 100px; resize: vertical;
-      background: light-dark(rgba(0,0,0,0.03), rgba(255,255,255,0.04));
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm); padding: 12px 14px; color: var(--text);
-      font-family: var(--font-body); font-size: 13px; line-height: 1.6; outline: none;
-      transition: border-color 0.2s;
-    }
-    .ai-textarea:focus { border-color: rgba(124,77,255,0.4); }
-    .ai-textarea::placeholder { color: var(--text-ghost); }
-    .ai-textarea:disabled { opacity: 0.5; }
-    .ai-actions {
-      display: flex; align-items: center; justify-content: space-between; margin-top: 12px;
-    }
-    .ai-hint { font-family: var(--font-body); font-size: 11px; color: var(--text-faint); }
-    .ai-hint a { color: var(--accent); text-decoration: none; cursor: pointer; }
-    .ai-error {
-      font-family: var(--font-body); font-size: 12px; color: #ff6b6b; margin-top: 8px;
-    }
-    .btn-ai {
-      background: rgba(124,77,255,0.8); color: #fff; border: none;
-      border-radius: var(--radius-sm); padding: 9px 22px;
-      font-family: var(--font-body); font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px;
-    }
-    .btn-ai:hover { background: rgba(124,77,255,0.95); }
-    .btn-ai:disabled { opacity: 0.5; cursor: not-allowed; }
-    .spinner {
-      width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3);
-      border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* AI mode tabs */
-    .ai-mode-tabs {
-      display: flex; gap: 4px; margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-    .ai-mode-tab {
-      background: none; border: none; padding: 8px 14px;
-      font-family: var(--font-body); font-size: 12px; font-weight: 500;
-      color: var(--text-muted); cursor: pointer;
-      border-bottom: 2px solid transparent; transition: all 0.2s;
-    }
-    .ai-mode-tab.active {
-      color: rgba(124,77,255,0.9);
-      border-bottom-color: rgba(124,77,255,0.6);
-    }
-    .ai-mode-tab:hover:not(.active) { color: var(--text); }
-
-    /* Guided conversation view */
-    .conv-turn {
-      margin-bottom: 14px; padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      font-family: var(--font-body); font-size: 13px; line-height: 1.6;
-    }
-    .conv-turn.user {
-      background: rgba(255,255,255,0.04);
-      border-left: 2px solid rgba(255,255,255,0.2);
-    }
-    .conv-turn.assistant {
-      background: rgba(124,77,255,0.06);
-      border-left: 2px solid rgba(124,77,255,0.4);
-    }
-    .conv-turn-label {
-      font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--text-faint); margin-bottom: 6px;
-    }
-    .conv-turn.user .conv-turn-label { color: rgba(255,255,255,0.4); }
-    .conv-turn.assistant .conv-turn-label { color: rgba(124,77,255,0.7); }
-    .conv-turn-content { color: var(--text); white-space: pre-wrap; }
-
-    .guided-thinking {
-      display: flex; align-items: center; gap: 8px;
-      padding: 12px 14px;
-      font-family: var(--font-body); font-size: 13px;
-      color: var(--text-muted); font-style: italic;
-    }
-    .guided-actions {
-      display: flex; align-items: center; gap: 10px; margin-top: 12px;
-    }
-
-    /* Shared toggle */
-    .shared-toggle-row {
-      display: flex; align-items: center; gap: 12px;
-      margin-top: 14px; padding-top: 14px;
-      border-top: 1px dashed var(--border-subtle);
-    }
-    .shared-toggle-row .toggle { transform: scale(0.85); }
-    .shared-toggle-text { flex: 1; min-width: 0; }
-    .shared-toggle-label {
-      font-family: var(--font-body); font-size: 12px; font-weight: 500;
-      color: var(--text);
-    }
-    .shared-toggle-desc {
-      font-family: var(--font-body); font-size: 11px; color: var(--text-faint);
-      margin-top: 2px;
-    }
-    .shared-hint-banner {
-      margin-top: 10px; padding: 10px 12px;
-      background: var(--accent-bg); border: 1px solid var(--accent-border);
-      border-radius: var(--radius-sm);
-      font-family: var(--font-body); font-size: 11px; line-height: 1.55;
-      color: var(--text-muted);
-    }
-    .shared-badge {
-      display: inline-block; margin-left: 6px;
-      font-family: var(--font-mono); font-size: 10px;
-      color: var(--accent-muted); letter-spacing: 0.04em;
-    }
-    .shared-sum-note {
-      margin-bottom: 14px; padding: 10px 14px;
-      background: rgba(255,255,255,0.02);
-      border-left: 2px solid var(--accent-border);
-      border-radius: 0 6px 6px 0;
-      font-family: var(--font-body); font-size: 11px; line-height: 1.6;
-      color: var(--text-muted);
-    }
-    .shared-sum-note strong { color: var(--text); font-weight: 500; }
-    .table td.shared-cost { color: rgba(255,255,255,0.45); }
-
-    /* Business Case section */
-    .bc-section {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; margin-top: 36px; margin-bottom: 20px;
-      overflow: hidden;
-    }
-    .bc-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 18px 22px; cursor: pointer; transition: background 0.2s;
-    }
-    .bc-header:hover { background: rgba(255,255,255,0.02); }
-    .bc-header-content { display: flex; flex-direction: column; gap: 4px; }
-    .bc-header-title {
-      font-family: var(--font-body); font-size: 15px; font-weight: 600;
-      color: var(--text); display: flex; align-items: center; gap: 10px;
-    }
-    .bc-beta-badge {
-      font-family: var(--font-mono); font-size: 10px;
-      color: rgba(124,77,255,0.9); background: rgba(124,77,255,0.12);
-      padding: 2px 8px; border-radius: 4px;
-      text-transform: uppercase; letter-spacing: 0.06em;
-    }
-    .bc-header-sub {
-      font-family: var(--font-body); font-size: 12px; color: var(--text-faint);
-    }
-    .bc-toggle {
-      font-family: var(--font-body); font-size: 12px; color: var(--text-muted);
-      background: none; border: 1px solid rgba(255,255,255,0.1);
-      border-radius: var(--radius-sm); padding: 6px 12px; cursor: pointer;
-    }
-    .bc-toggle:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
-    .bc-body { padding: 0 22px 24px 22px; border-top: 1px solid var(--border); }
-    .bc-disclaimer {
-      margin: 18px 0 24px 0; padding: 12px 16px;
-      background: rgba(124,77,255,0.06);
-      border: 1px solid rgba(124,77,255,0.15);
-      border-radius: var(--radius-sm);
-      font-family: var(--font-body); font-size: 12px;
-      line-height: 1.6; color: var(--text-muted);
-    }
-    .bc-disclaimer strong { color: var(--text); }
-    .bc-section-heading {
-      font-family: var(--font-body); font-size: 11px; font-weight: 600;
-      color: var(--accent-muted); text-transform: uppercase;
-      letter-spacing: 0.1em; margin-top: 24px; margin-bottom: 14px;
-    }
-    .bc-section-heading:first-of-type { margin-top: 16px; }
-    .bc-input-grid-3 {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
-    }
-    @media (max-width: 640px) { .bc-input-grid-3 { grid-template-columns: 1fr; } }
-    .bc-money-wrap { position: relative; }
-    .bc-money-wrap .bc-money-sign {
-      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
-      color: var(--text-faint); font: 12px var(--font-mono); pointer-events: none;
-    }
-    .bc-money-wrap .input { padding-left: 28px; }
-    .bc-uc-benefit-row {
-      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
-      gap: 8px; align-items: center;
-      padding: 8px 0; border-bottom: 1px solid var(--border-subtle);
-    }
-    .bc-uc-benefit-row.head {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 6px;
-    }
-    .bc-uc-benefit-row.head > div {
-      font-family: var(--font-body); font-size: 10px;
-      text-transform: uppercase; letter-spacing: 0.06em;
-      color: var(--text-muted); font-weight: 600;
-    }
-    .bc-uc-benefit-row.head > div.right { text-align: right; }
-    .bc-uc-benefit-row:last-child { border-bottom: none; }
-    .bc-uc-name {
-      font-family: var(--font-body); font-size: 13px; color: var(--text);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .bc-metrics-grid {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
-      margin: 24px 0;
-    }
-    @media (max-width: 640px) { .bc-metrics-grid { grid-template-columns: 1fr; } }
-    .bc-metric {
-      background: rgba(255,255,255,0.02);
-      border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px 18px;
-    }
-    .bc-metric-label {
-      font-family: var(--font-body); font-size: 11px; color: var(--text-muted);
-      text-transform: uppercase; letter-spacing: 0.08em;
-      font-weight: 500; margin-bottom: 8px;
-    }
-    .bc-metric-value {
-      font-family: var(--font-mono); font-size: 24px; font-weight: 600;
-      color: var(--text); letter-spacing: -0.02em; margin-bottom: 4px;
-    }
-    .bc-metric-value.negative { color: #ff8a8a; }
-    .bc-metric-sub {
-      font-family: var(--font-body); font-size: 11px; color: var(--text-faint);
-    }
-    .bc-chart-card {
-      background: rgba(255,255,255,0.02);
-      border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 18px 20px; margin-bottom: 16px;
-    }
-    .bc-chart-label {
-      font-family: var(--font-body); font-size: 11px; color: var(--text-muted);
-      text-transform: uppercase; letter-spacing: 0.08em;
-      font-weight: 500; margin-bottom: 14px;
-    }
-    .bc-chart-container { position: relative; width: 100%; height: 260px; }
-    .bc-advanced-toggle {
-      font-family: var(--font-body); font-size: 12px;
-      color: var(--accent-muted); cursor: pointer;
-      background: none; border: none; padding: 0; margin-bottom: 12px;
-    }
-    .bc-advanced-toggle:hover { color: var(--accent); }
-    .bc-advanced-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
-    }
-    @media (max-width: 640px) { .bc-advanced-grid { grid-template-columns: 1fr 1fr; } }
-    .bc-empty {
-      padding: 32px 18px; text-align: center;
-      font-family: var(--font-body); font-size: 13px; color: var(--text-muted);
-      background: light-dark(rgba(0,0,0,0.02), rgba(255,255,255,0.02));
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-    }
-
-    /* Theme toggle button */
-    .theme-toggle {
-      background: var(--surface); border: 1px solid var(--border);
-      color: var(--text-faint);
-      width: 36px; height: 36px; border-radius: 10px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      transition: all 0.2s; flex-shrink: 0;
-      margin-left: auto;
-    }
-    .theme-toggle + .settings-toggle { margin-left: 8px; }
-    .theme-toggle:hover {
-      color: var(--text); border-color: var(--accent-border); background: var(--accent-bg);
-    }
-    .theme-toggle svg { width: 18px; height: 18px; }
-
-    /* Native settings dialog */
-    .settings-dialog {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 0; margin: auto;
-      max-width: 520px; width: calc(100% - 32px);
-      color: var(--text);
-    }
-    .settings-dialog::backdrop {
-      background: light-dark(rgba(0,0,0,0.3), rgba(0,0,0,0.6));
-      backdrop-filter: blur(4px);
-    }
-    .settings-dialog-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 18px 22px; border-bottom: 1px solid var(--border);
-    }
-    .settings-dialog-title {
-      font-family: var(--font-body); font-size: 16px; font-weight: 600;
-      color: var(--text); margin: 0;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .settings-dialog-title svg { width: 18px; height: 18px; color: var(--accent); }
-    .settings-dialog-close {
-      background: none; border: none; color: var(--text-faint);
-      cursor: pointer; font-size: 22px; line-height: 1;
-      padding: 4px 10px; border-radius: 6px;
-    }
-    .settings-dialog-close:hover { background: var(--surface-hover); color: var(--text); }
-    .settings-dialog-body { padding: 20px 22px 22px; }
-
-    /* Help popovers */
-    .help-icon {
-      background: none; border: none; color: var(--text-faint);
-      cursor: pointer; font-size: 13px; padding: 0 4px; margin-left: 4px;
-      vertical-align: middle; line-height: 1;
-    }
-    .help-icon:hover { color: var(--text-muted); }
-    .help-popover {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-sm); padding: 12px 14px;
-      max-width: 300px;
-      font-family: var(--font-body); font-size: 12px; line-height: 1.55;
-      color: var(--text); margin: 0;
-      box-shadow: 0 8px 24px light-dark(rgba(0,0,0,0.12), rgba(0,0,0,0.4));
-    }
-    .help-popover strong {
-      display: block; font-size: 13px; margin-bottom: 6px;
-      color: var(--text); font-weight: 600;
-    }
-    .help-popover p { margin: 0; color: var(--text-muted); }
-
-    /* Focus rings — keyboard only */
-    button:focus-visible,
-    input:focus-visible,
-    select:focus-visible,
-    textarea:focus-visible,
-    [role="switch"]:focus-visible,
-    [role="tab"]:focus-visible,
-    a:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-      border-radius: 4px;
-    }
-
-    /* Container queries — per-component responsiveness */
-    .summary-grid { container-type: inline-size; container-name: summary; }
-    @container summary (max-width: 700px) { .summary-grid { grid-template-columns: 1fr 1fr; } }
-    @container summary (max-width: 480px) { .summary-grid { grid-template-columns: 1fr; } }
-
-    .bc-chart-card { container-type: inline-size; container-name: chart; }
-    @container chart (max-width: 500px) { .bc-chart-container { height: 200px; } }
-
-    /* :has()-driven active state for usage rows (progressive enhancement) */
-    .usage-row:has(.toggle.on) {
-      background: var(--accent-bg);
-      border-color: var(--accent-border);
-      opacity: 1;
-    }
-    .usage-row:not(:has(.toggle.on)) { opacity: 0.5; }
-
-    /* View Transitions */
-    @view-transition { navigation: auto; }
-    ::view-transition-old(root),
-    ::view-transition-new(root) { animation-duration: 0.3s; }
-    @media (prefers-reduced-motion: reduce) {
-      @view-transition { navigation: none; }
-    }
-
-    /* Live region for screen readers */
-    .visually-hidden {
-      position: absolute; left: -9999px;
-      width: 1px; height: 1px; overflow: hidden;
-    }
-
-    /* Reduced motion */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
+    @media (max-width: 940px) {
+      .split { grid-template-columns: minmax(0, 1fr); padding-top: 16px; }
+      .panel { position: static; max-height: none; scroll-margin-top: 16px; }
+      .total-bar {
+        position: fixed; inset: auto 0 0; z-index: 10; display: flex; justify-content: space-between; align-items: center;
+        padding: 12px max(16px, env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom)); background: var(--panel); color: #fff;
+        width: 100%; border: 0; text-align: left; font-weight: 600;
       }
+      .total-bar b { font-size: 22px; font-weight: 800; }
+      .footer { padding-bottom: 96px; }
     }
-
-    /* Print */
+    @media (max-width: 620px) {
+      .picks, .picks.three, .fields, .usage-params, .bc-input-grid-3 { grid-template-columns: minmax(0, 1fr); }
+      .bc-metrics-grid { grid-template-columns: minmax(0, 1fr); }
+      .bc-advanced-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bc-uc-benefit-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .bc-uc-benefit-row > :first-child { grid-column: 1 / -1; }
+      .bc-uc-benefit-row .bc-money-sign { display: none; }
+      .bc-uc-benefit-row .bc-money-wrap .input { padding: 9px 8px; }
+      .bc-uc-benefit-row.head { font-size: 13px; }
+      .usage-header { grid-template-columns: auto minmax(0, 1fr); }
+      .usage-badge { grid-column: 2; }
+      .usage-row.active { padding: 16px; }
+      .panel { padding: 22px; }
+      .hero-sub { margin-bottom: 30px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; }
+      .spinner { animation: spin 2s linear infinite !important; }
+    }
     @media print {
-      html { color-scheme: light; }
-      body {
-        background: white !important; background-image: none !important; color: #000;
-      }
-      .settings-toggle, .theme-toggle, .help-icon,
-      .tab-close, .tab-add, .workspace-bar, .notice,
-      .bc-toggle, .ai-card, .help-popover,
-      .bc-advanced-toggle {
-        display: none !important;
-      }
-      .card, .bc-section, .ai-card {
-        break-inside: avoid;
-        border: 1px solid #ccc !important;
-        background: white !important;
-      }
+      html { color-scheme: light !important; }
+      .icon-btn, .workspace-bar, .notice, .tab-add, .total-bar, .btn-panel, .tip button, .bc-advanced-toggle { display: none !important; }
+      .split { display: block; }
+      .panel { position: static; max-height: none; background: #fff; color: #000; border: 1px solid #999; margin-bottom: 20px; }
+      .panel-note, .years dt { color: #444; }
+      .bar-row i { background: #444 !important; print-color-adjust: exact; }
+      .panel, .usage-row, .bc-chart-card { break-inside: avoid; }
     }
 </style>
 </head>
@@ -1070,7 +453,6 @@ const FREQS = [
 ];
 
 const CATEGORIES = ["Connect & Unify","Analyze & Predict","Segmentation & Activation","Act"];
-const COLORS = ["#00d2d2","#0088ff","#7c4dff","#ff6b9d","#ffb74d","#4caf50","#e040fb","#ff5252","#40c4ff","#8d6e63"];
 
 const CURRENCIES = [
   { label:"USD ($)", symbol:"$" },
@@ -1081,8 +463,8 @@ const CURRENCIES = [
 ];
 
 const TEMPLATE_CATEGORIES = [
-  { id:"getting_started", label:"Getting Started" },
-  { id:"advanced", label:"Advanced Scenarios" },
+  { id:"getting_started", label:"Common projects" },
+  { id:"advanced", label:"Advanced projects" },
 ];
 
 const TEMPLATES = [
@@ -1216,7 +598,8 @@ function calcEstimate(useCases, s) {
       }
     });
   });
-  var counted = entries.filter(function(r){ return !r.shared || sharedMax[r.id] === r; });
+  entries.forEach(function(r){ r.counted = !r.shared || sharedMax[r.id] === r; });
+  var counted = entries.filter(function(r){ return r.counted; });
 
   for (var y=0;y<3;y++) {
     var months = {}, factor = {};
@@ -1520,49 +903,102 @@ function normalizeAIConfig(config) {
   return { name: String(config.name || "AI-configured use case"), usages: filtered };
 }
 
+/* ── Quick estimate: three questions ───────────────────── */
+
+var GOALS = [
+  { id:"unify", name:"Know every customer", hint:"One profile from CRM, shop, and other systems" },
+  { id:"reach", name:"Reach the right people", hint:"Audiences for email, ads, and sales campaigns" },
+  { id:"react", name:"React to behavior", hint:"Respond to website and app activity" },
+  { id:"predict", name:"Predict what comes next", hint:"Scores for churn, purchase, or service needs" },
+  { id:"knowledge", name:"Give AI agents knowledge", hint:"Manuals, contracts, and call transcripts" }
+];
+var SPEEDS = [
+  { id:"daily", name:"Once a day", hint:"Fine for most campaigns" },
+  { id:"minutes", name:"Within minutes", hint:"For alerts and follow-ups" },
+  { id:"instant", name:"Instantly", hint:"While the customer is still on the page" }
+];
+var CUSTOMER_PRESETS = [[100000,"100,000"], [1000000,"1 million"], [5000000,"5 million"], [20000000,"20 million"]];
+var QUICK_KEY = "d360_quick";
+
+function loadQuick() {
+  var fallback = { goals:["unify","reach","react"], customers:1000000, speed:"minutes" };
+  try {
+    var d = JSON.parse(storeGet(QUICK_KEY));
+    if (!d || !Array.isArray(d.goals) || !SPEEDS.some(function(s){ return s.id === d.speed; }) || !(d.customers >= 0 && d.customers <= 1e9)) return fallback;
+    return { goals:GOALS.map(function(g){ return g.id; }).filter(function(id){ return d.goals.indexOf(id) >= 0; }), customers:d.customers, speed:d.speed };
+  } catch(err) { return fallback; }
+}
+
+/* Turns the answers into use cases. The first load runs once, so its growth of -100% removes it from year 2.
+   "activity" scales the assumptions listed in quickAssumptions. */
+function buildQuickUseCases(q, activity) {
+  var c = q.customers, k = activity || 1, list = [];
+  var has = function(id) { return q.goals.indexOf(id) >= 0; };
+  var use = function(volume, freq, option, shared) {
+    var u = { active:true, volume:Math.round(volume), freq:freq, growth:freq === 1 ? -1 : 0.05, shared:!!shared };
+    if (option) u.option = option;
+    return u;
+  };
+  var add = function(name, usages, extra) { list.push(Object.assign({ id:list.length + 1, name:name, usages:usages }, extra)); };
+  var keyFigures = function() { return use(c * 10 * k, 365, null, true); };
+
+  if (has("unify")) {
+    add("Know every customer", { ext_pipeline:use(c * 0.5 * k, 365, "batch"), profile_unification:use(c * 0.15 * k, 12), batch_ci:keyFigures() });
+    add("First load of all customers", { profile_unification:use(c * 1.5, 1) }, { benefitConservative:0, benefitRealistic:0, benefitOptimistic:0 });
+  }
+  if (has("reach")) {
+    var reach = { segmentation:use(c * 10 * k, 365), batch_activation:use(c * k, 52) };
+    if (q.speed !== "daily") reach.activate_dmo = use(c * 0.02 * k, 365);
+    add("Reach the right people", reach);
+  }
+  if (has("react")) {
+    var events = c * 5 * k;
+    add("React to behavior",
+      q.speed === "instant" ? { streaming_ci:use(events, 12, "sub_second"), data_queries:use(events, 12) } :
+      q.speed === "minutes" ? { ext_pipeline:use(events, 12, "streaming"), streaming_ci:use(events, 12, "near_real_time"), streaming_actions:use(events * 0.1, 12) } :
+      { ext_pipeline:use(events / 30, 365, "batch"), batch_ci:keyFigures() });
+  }
+  if (has("predict")) add("Predict what comes next", { batch_ci:keyFigures(), inferences:use(c * k, 365) });
+  if (has("knowledge")) add("Give AI agents knowledge", { unstructured:use(2000 * k, 12, "standard"), data_queries:use(c * 100 * k, 12) });
+  return list;
+}
+
+function quickAssumptions(q) {
+  var has = function(id) { return q.goals.indexOf(id) >= 0; }, list = [];
+  if (has("unify")) list.push("Each customer appears 1.5 times across your systems, and 10% of these records change every month.", "The first load of all customers happens once.");
+  if (has("unify") || has("predict") || (has("react") && q.speed === "daily")) list.push("Key figures are recalculated daily from 10 records per customer.");
+  if (has("reach")) list.push("10 audiences are refreshed daily, and one contact per customer goes out each week.");
+  if (has("react")) list.push("Each customer creates 5 website or app events per month, " + fmtInt(q.customers * 5) + " in total.");
+  if (has("knowledge")) list.push("2,000 MB of new or changed documents per month, read as text only.");
+  list.push("The lower and upper values use half and twice this activity.", "Prices are Salesforce list prices for Flex Credits.");
+  return list;
+}
+
+function quickCost(q, activity) {
+  return calcEstimate(buildQuickUseCases(q, activity), { model:"flex", costPer100K:500, testVol:0, testRuns:0 });
+}
+
+/* Two significant digits: an early estimate should not look exact. */
+function fmtRough(n) {
+  if (n < 1) return "$0";
+  var p = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1));
+  return "$" + fmtInt(Math.round(n / p) * p);
+}
+
 /* ── Components ────────────────────────────────────────── */
 
 function Toggle(props) {
-  var cls = "toggle" + (props.on ? " on" : "");
   return e("button", {
-    className: cls,
-    onClick: props.onClick,
-    role: "switch",
-    "aria-checked": props.on ? "true" : "false",
-    "aria-label": props.label || "Toggle",
-    type: "button"
-  },
-    e("div", { className:"toggle-dot" })
-  );
-}
-
-function HelpPopover(props) {
-  var id = props.id;
-  return [
-    e("button", {
-      key: "btn",
-      type: "button",
-      className: "help-icon",
-      popovertarget: id,
-      "aria-label": "Help: " + props.label
-    }, "\u24D8"),
-    e("div", {
-      key: "pop",
-      id: id,
-      popover: "auto",
-      className: "help-popover"
-    },
-      e("strong", null, props.label),
-      e("p", null, props.text)
-    )
-  ];
+    className:"toggle" + (props.on ? " on" : ""), onClick:props.onClick, role:"switch",
+    "aria-checked":props.on ? "true" : "false", "aria-label":props.label || "Toggle", type:"button"
+  }, e("span", { className:"toggle-dot" }));
 }
 
 /* Shows thousands separators, and plain digits while editing. */
 function NumberInput(props) {
   var _f = React.useState(false), focused = _f[0], setFocused = _f[1];
   return e("input", {
-    type:"text", inputMode:"numeric", className:"input", id:props.id, placeholder:props.placeholder,
+    type:"text", inputMode:"numeric", className:"input", id:props.id, placeholder:props.placeholder, "aria-label":props.label,
     value: focused ? (props.value ? String(props.value) : "") : fmtInt(props.value),
     onFocus:function(){ setFocused(true); },
     onBlur:function(){ setFocused(false); },
@@ -1572,123 +1008,77 @@ function NumberInput(props) {
 
 function UsageRow(props) {
   var rc = props.rc, st = props.state, active = st.active;
-  var option = getOption(rc, st.option);
-  var infoOpen = props.infoOpen, onInfoToggle = props.onInfoToggle;
-  return e("div", { className: "usage-row" + (active ? " active" : "") },
+  var option = getOption(rc, st.option), infoOpen = props.infoOpen;
+  return e("div", { className:"usage-row" + (active ? " active" : "") },
     e("div", { className:"usage-header" },
-      e(Toggle, { on:active, onClick:function(){ props.onToggle(rc.id); }, label:(active?"Deactivate ":"Activate ")+rc.name }),
-      e("div", { style:{ flex:1 } },
+      e(Toggle, { on:active, onClick:function(){ props.onToggle(rc.id); }, label:rc.name }),
+      e("div", null,
         e("div", { className:"usage-name" }, rc.name),
         e("div", { className:"usage-desc" }, rc.desc),
-        rc.businessDesc && e("button", {
-          className:"usage-info-toggle",
-          onClick:function(){ onInfoToggle(rc.id); }
-        }, infoOpen ? "\u25BE Hide details" : "\u25B8 Learn more")
+        rc.businessDesc && e("button", { type:"button", className:"btn-link", "aria-expanded":infoOpen ? "true" : "false", "aria-label":(infoOpen ? "Hide explanation of " : "Explain ") + rc.name,
+          onClick:function(){ props.onInfoToggle(rc.id); } }, infoOpen ? "Hide explanation" : "What is this?")
       ),
       e("div", { className:"usage-badge" }, fmtRate(getRate(rc, st, props.model), rc))
     ),
     infoOpen && rc.businessDesc && e("div", { className:"usage-info-panel" },
-      e("div", null, e("strong", null, "What this means: "), rc.businessDesc),
-      rc.examples && e("ul", { className:"usage-info-examples" },
-        rc.examples.map(function(ex, i){ return e("li", { key:i }, ex); })
-      ),
-      rc.volumeHint && e("div", { className:"usage-info-volume" },
-        e("div", { className:"volume-label" }, "What does \u201cvolume\u201d mean here?"),
-        rc.volumeHint
-      )
+      e("p", null, rc.businessDesc),
+      rc.examples && e("ul", null, rc.examples.map(function(ex, i){ return e("li", { key:i }, ex); })),
+      rc.volumeHint && e("p", null, e("strong", null, "Volume: "), rc.volumeHint)
     ),
     active && option && e("fieldset", { className:"usage-options" },
       e("legend", { className:"label" }, rc.optionLabel),
       e("div", { className:"usage-options-row" },
         rc.options.map(function(o) {
-          return e("label", { key:o.id, className:"usage-option"+(o.id===option.id?" selected":"") },
-            e("input", {
-              type:"radio", name:"option-"+rc.id, checked:o.id===option.id,
-              onChange:function(){ props.onChange(rc.id,"option",o.id); }
-            }),
-            e("span", null, o.label)
-          );
+          return e("label", { key:o.id, className:"usage-option" + (o.id === option.id ? " selected" : "") },
+            e("input", { type:"radio", name:"option-"+rc.id, checked:o.id === option.id, onChange:function(){ props.onChange(rc.id,"option",o.id); } }),
+            e("span", null, o.label));
         })
       ),
-      e("div", { className:"usage-option-hint" }, option.hint)
+      e("div", { className:"hint" }, option.hint)
     ),
     active && e("div", { className:"usage-params" },
       e("div", null,
-        e("label", { className:"label", htmlFor:"volume-"+rc.id }, rc.volumeLabel||"Volume per execution"),
-        e(NumberInput, {
-          id:"volume-"+rc.id, value:st.volume, placeholder:rc.volumePlaceholder||"",
-          onChange:function(v){ props.onChange(rc.id,"volume",v); }
-        })
+        e("label", { className:"label", htmlFor:"volume-"+rc.id }, rc.volumeLabel || "Volume per run"),
+        e(NumberInput, { id:"volume-"+rc.id, value:st.volume, placeholder:rc.volumePlaceholder || "", onChange:function(v){ props.onChange(rc.id,"volume",v); } })
       ),
       e("div", null,
-        e("label", { className:"label" }, "Frequency"),
-        e("select", {
-          className:"select", value:st.freq,
-          onChange:function(ev){ props.onChange(rc.id,"freq",Number(ev.target.value)); }
-        }, FREQS.map(function(f){ return e("option",{key:f.label,value:f.v},f.label+" ("+f.v+"/yr)"); }))
+        e("label", { className:"label", htmlFor:"freq-"+rc.id }, "How often"),
+        e("select", { id:"freq-"+rc.id, className:"select", value:st.freq, onChange:function(ev){ props.onChange(rc.id,"freq",Number(ev.target.value)); } },
+          FREQS.map(function(f){ return e("option", { key:f.label, value:f.v }, f.label); }))
       ),
       e("div", null,
-        e("label", { className:"label" }, "YoY Growth"),
+        e("label", { className:"label", htmlFor:"growth-"+rc.id }, "Growth per year"),
         e("div", { className:"pct-wrap" },
-          e("input", {
-            type:"number", className:"input", value:Math.round(st.growth*100), step:1,
-            onChange:function(ev){ props.onChange(rc.id,"growth",Number(ev.target.value)/100); }
-          }),
-          e("span", { className:"pct-sign" }, "%")
-        )
+          e("input", { id:"growth-"+rc.id, type:"number", className:"input", value:Math.round(st.growth*100), step:1,
+            onChange:function(ev){ props.onChange(rc.id,"growth",Number(ev.target.value)/100); } }),
+          e("span", { className:"pct-sign" }, "%"))
       )
     ),
     active && e("div", { className:"shared-toggle-row" },
-      e(Toggle, { on: !!st.shared, onClick: function(){ props.onToggleShared(rc.id); }, label:(st.shared?"Unshare ":"Share ")+rc.name+" across use cases" }),
-      e("div", { className:"shared-toggle-text" },
+      e(Toggle, { on:!!st.shared, onClick:function(){ props.onToggleShared(rc.id); }, label:"Share " + rc.name + " across use cases" }),
+      e("div", null,
         e("div", { className:"shared-toggle-label" }, "Shared across use cases"),
-        e("div", { className:"shared-toggle-desc" }, "Count this once globally, using the max volume")
-      )
+        e("div", { className:"hint" }, "Several use cases rely on the same run, so the total counts it once."))
     ),
-    active && props.sharedHintVisible && e("div", { className:"shared-hint-banner" },
-      "Shared usage types are counted once in the global total, using the maximum volume across all use cases that mark them as shared. Individual use case totals still show the full cost as if this use case ran alone."
-    )
+    active && props.sharedHintVisible && e("div", { className:"hint", role:"status", style:{ marginTop:10 } },
+      "If the shared volumes differ, the total uses the largest one. Each use case still shows its full cost.")
   );
 }
 
-function SummaryCard(props) {
-  return e("div", { className:"card" },
-    e("div", { className:"card-accent", style:{ background:props.accent } }),
-    e("div", { className:"card-label" }, props.label),
-    e("div", { className:"card-grid" },
-      ["Year 1","Year 2","Year 3"].map(function(yr, i){
-        return e("div", { key:yr },
-          e("div", { className:"card-year" }, yr),
-          e("div", { className:"card-value" }, props.fmt(props.vals[i]))
-        );
-      })
-    )
-  );
+/* What each use case adds to the total. Shared usage belongs to the use case with the largest volume. */
+function useCaseRows(est, fmt) {
+  return est.calcs.map(function(c) {
+    var value = 0, elsewhere = false;
+    c.results.forEach(function(r){ if (r.counted) value += r.costs[0]; else elsewhere = true; });
+    return { name:c.name, value:value, label:!value && elsewhere ? "Included above" : fmt(value) };
+  });
 }
 
-function BreakdownBar(props) {
-  var data = props.data;
-  var total = data.reduce(function(s,d){ return s + d.credits[0]; }, 0);
-  if (!total) return null;
-  return e("div", null,
-    e("div", { className:"dist-bar" },
-      data.filter(function(d){ return d.credits[0]>0; }).map(function(d,i){
-        return e("div", {
-          key:d.name, title:d.name+": "+fmtCr(d.credits[0])+" credits",
-          style:{ width:(d.credits[0]/total*100)+"%", background:COLORS[i%COLORS.length] }
-        });
-      })
-    ),
-    e("div", { className:"dist-legend" },
-      data.filter(function(d){ return d.credits[0]>0; }).map(function(d,i){
-        return e("div", { key:d.name, className:"dist-legend-item" },
-          e("div", { className:"dist-legend-dot", style:{ background:COLORS[i%COLORS.length] } }),
-          e("span", null, d.name+" "),
-          e("span", { className:"dist-legend-val" }, fmtCr(d.credits[0]))
-        );
-      })
-    )
-  );
+/* Small screens: keeps the total in view and jumps to the full result. */
+function TotalBar(props) {
+  return e("button", { type:"button", className:"total-bar", "aria-label":"Show result, year 1: " + props.value,
+    onClick:function(){ document.getElementById("result").scrollIntoView(); } },
+    e("span", null, "Year 1"), e("b", null, props.value));
 }
 
 function BCChart(props) {
@@ -1709,6 +1099,96 @@ function BCChart(props) {
     };
   }, [signature]);
   return e("div", { className:"bc-chart-container" }, e("canvas", { ref:ref }));
+}
+
+/* Rows with a bar, largest first. rows: [{ name, value, label }] */
+function BarRows(props) {
+  var rows = props.rows.slice().sort(function(a,b){ return b.value - a.value; });
+  var max = rows.length ? rows[0].value : 0;
+  return e("div", null, rows.map(function(r) {
+    return e("div", { key:r.name, className:"bar-row" },
+      e("span", null, r.name), e("b", null, r.label),
+      e("i", { style:{ width:(max ? r.value / max * 100 : 0) + "%" } })
+    );
+  }));
+}
+
+function QuickEstimate(props) {
+  var _q = React.useState(loadQuick), q = _q[0], setQ = _q[1];
+  function update(patch) {
+    var next = Object.assign({}, q, patch);
+    setQ(next);
+    storeSet(QUICK_KEY, JSON.stringify(next));
+  }
+  var est = quickCost(q), total = est.totals.costs[0], ready = q.goals.length > 0 && q.customers > 0;
+  var rows = useCaseRows(est, fmtRough);
+  var slower = q.speed === "instant" ? "minutes" : "daily";
+  var saving = q.speed === "daily" ? 0 : total - quickCost(Object.assign({}, q, { speed:slower })).totals.costs[0];
+
+  function pick(type, item, checked, onChange) {
+    return e("label", { key:item.id, className:"pick" + (checked ? " selected" : "") },
+      e("input", { type:type, name:"quick-" + type, checked:checked, onChange:onChange }),
+      e("span", null, e("b", null, item.name), e("small", null, item.hint)));
+  }
+
+  return e("div", { className:"split quick" },
+    e("div", null,
+      e("h1", { className:"hero-title" }, "What will Data\u00a0360 cost you?"),
+      e("p", { className:"hero-sub" }, "Answer three questions for a first estimate. You can refine every number afterwards."),
+      e("fieldset", null,
+        e("legend", { className:"question" }, "What do you want to achieve?"),
+        e("p", { className:"sub" }, "Choose everything that applies."),
+        e("div", { className:"picks" }, GOALS.map(function(g) {
+          var on = q.goals.indexOf(g.id) >= 0;
+          return pick("checkbox", g, on, function() {
+            update({ goals: on ? q.goals.filter(function(id){ return id !== g.id; }) : q.goals.concat(g.id) });
+          });
+        }))
+      ),
+      e("fieldset", null,
+        e("legend", { className:"question" }, "How many customers do you have?"),
+        e("p", { className:"sub" }, "A rough number is enough."),
+        e("div", { className:"count" },
+          e(NumberInput, { id:"quick-customers", label:"Number of customers", value:q.customers, onChange:function(v){ update({ customers:Math.min(v, 1e9) }); } }),
+          CUSTOMER_PRESETS.map(function(p) {
+            return e("button", { key:p[0], type:"button", className:"chip", "aria-pressed":q.customers === p[0] ? "true" : "false", onClick:function(){ update({ customers:p[0] }); } }, p[1]);
+          })
+        )
+      ),
+      e("fieldset", null,
+        e("legend", { className:"question" }, "How quickly must you react?"),
+        e("p", { className:"sub" }, "This affects campaigns and website or app reactions, and is often the largest cost factor."),
+        e("div", { className:"picks three" }, SPEEDS.map(function(s) {
+          return pick("radio", s, q.speed === s.id, function(){ update({ speed:s.id }); });
+        }))
+      ),
+      e("details", { className:"fold" },
+        e("summary", null, "What this estimate assumes"),
+        e("div", { className:"fold-body" }, e("ul", null, quickAssumptions(q).map(function(a){ return e("li", { key:a }, a); })))
+      ),
+      e("details", { className:"fold" },
+        e("summary", null, "What is not included"),
+        e("div", { className:"fold-body" }, e("ul", null,
+          e("li", null, "Agentforce actions, which cost 20 Flex Credits each ($0.10 at list price)"),
+          e("li", null, "Storage, additional data spaces, implementation, and internal effort"),
+          e("li", null, "Your negotiated discounts")))
+      )
+    ),
+    e("aside", { className:"panel", id:"result", "aria-label":"Your estimate" },
+      e("div", { className:"panel-label" }, "Estimated cost in year 1"),
+      e("div", { "aria-live":"polite", className:"panel-total" + (fmtRough(total).length > 10 ? " long" : "") }, fmtRough(total)),
+      e("p", { className:"panel-note" }, ready
+        ? "Likely between " + fmtRough(quickCost(q, 0.5).totals.costs[0]) + " and " + fmtRough(quickCost(q, 2).totals.costs[0]) + ", depending on how active your customers are."
+        : "Choose at least one goal and enter your number of customers."),
+      ready && e("h3", null, "Where the money goes"),
+      ready && e(BarRows, { rows:rows }),
+      ready && saving >= 100 && e("div", { className:"tip" },
+        "Reacting " + (slower === "daily" ? "once a day" : "within minutes") + " would save about " + fmtRough(saving) + " a year.",
+        e("div", null, e("button", { type:"button", onClick:function(){ update({ speed:slower }); } }, "Apply this"))),
+      ready && e("button", { type:"button", className:"btn-panel", onClick:function(){ props.onRefine(q); } }, "Refine this estimate")
+    ),
+    e(TotalBar, { value:fmtRough(total) })
+  );
 }
 
 /* ── Main App ──────────────────────────────────────────── */
@@ -1740,7 +1220,7 @@ function App() {
   }
   function withViewTransition(fn) {
     if (typeof document !== "undefined" && typeof document.startViewTransition === "function") {
-      document.startViewTransition(fn);
+      document.startViewTransition(function(){ ReactDOM.flushSync(fn); });
     } else {
       fn();
     }
@@ -1825,6 +1305,7 @@ function App() {
     keepOwnEstimate();
     setViewingShare(false);
   }
+  React.useEffect(function(){ window.scrollTo(0, 0); }, [view]);
   React.useEffect(function() {
     if (view !== "workspace") return;
     if (shareUntouched.current && estimateJson === firstJson.current) return;
@@ -1877,6 +1358,19 @@ function App() {
       });
     });
   }
+  /* Same settings as the quick estimate, so the total stays the same. */
+  function refineQuick(q) {
+    withViewTransition(function() {
+      var list = buildQuickUseCases(q).map(function(uc) {
+        return withBenefitDefaults(Object.assign({}, uc, { usages:Object.assign(freshUsages(), uc.usages) }));
+      });
+      _nextId.current = list.length + 1;
+      setUseCases(list);
+      setActiveTab(1);
+      setModel("flex"); setProfiles(q.customers); setCostPer100K(500); setCurrency("$"); setTestVol(0); setTestRuns(0);
+      setView("workspace");
+    });
+  }
   function lobbySelectTemplate(tpl) {
     withViewTransition(function() {
       var newId = _nextId.current++;
@@ -1908,6 +1402,7 @@ function App() {
       leaveShare();
       if (!notice || !notice.canRestore) setNotice(null);
       storeSet(STORE_KEY, null);
+      setTestVol(DEFAULT_TEST_VOL); setTestRuns(DEFAULT_TEST_RUNS);
       setView("lobby");
     });
   }
@@ -2230,16 +1725,18 @@ function App() {
   var activeCount = activeUC.usages ? Object.keys(activeUC.usages).filter(function(k){ return activeUC.usages[k] && activeUC.usages[k].active; }).length : 0;
 
   /* ── Shared render fragments ─────────────────────────── */
-  var headerEl = e("div", { className:"header" },
+  var headerEl = e("header", null,
     e("div", { className:"container" },
       e("div", { className:"header-inner" },
-        e("div", { className:"logo", dangerouslySetInnerHTML:{ __html:'<svg width="34" height="34" viewBox="-40 -40 80 80"><defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00d2d2"/><stop offset="100%" stop-color="#0088ff"/></linearGradient></defs><ellipse cx="0" cy="0" rx="30" ry="30" fill="none" stroke="url(#lg)" stroke-width="3"/><circle cx="0" cy="0" r="16" fill="rgba(0,210,210,0.08)"/><text x="0" y="5" text-anchor="middle" font-family="Helvetica Neue,sans-serif" font-size="13" font-weight="700" fill="#00d2d2">360</text><circle cx="26" cy="-14" r="3" fill="#0088ff"/><circle cx="-8" cy="29" r="2.5" fill="#00d2d2"/><circle cx="-28" cy="-9" r="2" fill="#7c4dff"/></svg>' } }),
-        e("div", null,
-          e("h1", null, "Data 360 Credit Calculator"),
-          e("div", { className:"subtitle" }, "Based on official Salesforce rate cards (Dec 2026) \u00b7 v3.0")
+        e("svg", { className:"logo", viewBox:"0 0 34 34", "aria-hidden":"true" },
+          e("circle", { cx:17, cy:17, r:17, fill:"currentColor" }),
+          e("path", { d:"M17 17V6a11 11 0 1 1-11 11z", fill:"#fff" }),
+          e("path", { d:"M14 14V6.4A11 11 0 0 0 6.4 14z", fill:"#ffd53d" })
         ),
+        e("div", { className:"brand" }, "Data 360 Credit Calculator"),
         e("button", {
-          className:"theme-toggle",
+          type:"button",
+          className:"icon-btn",
           onClick:cycleTheme,
           "aria-label":"Theme: " + theme + " (click to cycle)",
           title:"Theme: " + theme
@@ -2258,7 +1755,7 @@ function App() {
                   e("path", { d:"M12 3a9 9 0 0 0 0 18z", fill:"currentColor" })
                 )
         ),
-        e("button", { className:"settings-toggle", onClick:openSettings, "aria-label":"Open settings" },
+        e("button", { type:"button", className:"icon-btn", onClick:openSettings, "aria-label":"API key settings", title:"API key settings" },
           e("svg", { width:"18", height:"18", viewBox:"0 0 24 24", fill:"none", stroke:"currentColor", strokeWidth:"2", strokeLinecap:"round", strokeLinejoin:"round" },
             e("circle", { cx:"12", cy:"12", r:"3" }),
             e("path", { d:"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" })
@@ -2390,22 +1887,22 @@ function App() {
          - textMuted: tick labels + legend, must be clearly readable.
          - gridSubtle: gridline color, stays decorative/subtle. */
       return isDark ? {
-        text: "#e8eaed",
-        textMuted: "rgba(255,255,255,0.55)",
+        text: "#f1f2f9", accent:"#98a3ff", neutral:"#747a99",
+        textMuted: "#a9aec8",
         faint: "rgba(255,255,255,0.3)",
         border: "rgba(255,255,255,0.06)",
         gridSubtle: "rgba(255,255,255,0.06)",
-        markerStroke: "#0a0e17"
+        markerStroke: "#191c31"
       } : {
-        text: "#1a1a1a",
-        textMuted: "rgba(0,0,0,0.55)",
+        text: "#11142b", accent:"#2b3ff2", neutral:"#8b90a8",
+        textMuted: "#565b75",
         faint: "rgba(0,0,0,0.4)",
         border: "rgba(0,0,0,0.06)",
         gridSubtle: "rgba(0,0,0,0.06)",
-        markerStroke: "#fafaf7"
+        markerStroke: "#f3f4f8"
       };
     } catch (e) {
-      return { text:"#e8eaed", textMuted:"rgba(255,255,255,0.55)", faint:"rgba(255,255,255,0.3)", border:"rgba(255,255,255,0.06)", gridSubtle:"rgba(255,255,255,0.06)", markerStroke:"#0a0e17" };
+      return { text:"#f1f2f9", accent:"#98a3ff", neutral:"#747a99", textMuted:"rgba(255,255,255,0.55)", faint:"rgba(255,255,255,0.3)", border:"rgba(255,255,255,0.06)", gridSubtle:"rgba(255,255,255,0.06)", markerStroke:"#191c31" };
     }
   }
 
@@ -2424,15 +1921,15 @@ function App() {
       var stroke = opts.stroke || "#0a0e17";
       var label = "Payback \u00b7 M" + opts.month;
       ctx.save();
-      ctx.fillStyle = "#ff9800";
+      ctx.fillStyle = "#ffd53d";
       ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI*2); ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = stroke; ctx.stroke();
-      ctx.font = "600 11px 'DM Sans', sans-serif";
+      ctx.font = "600 12px Figtree, sans-serif";
       var tw = ctx.measureText(label).width;
       var pad = 6, lx = x + 10, ly = y - 22;
       if (lx + tw + pad*2 > chart.chartArea.right) lx = x - tw - pad*2 - 10;
       if (ly < chart.chartArea.top + 4) ly = y + 12;
-      ctx.fillStyle = "#ff9800";
+      ctx.fillStyle = "#ffd53d";
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(lx, ly, tw + pad*2, 18, 4);
       else ctx.rect(lx, ly, tw + pad*2, 18);
@@ -2452,15 +1949,15 @@ function App() {
     data: {
       labels: months,
       datasets: [
-        { label:"Conservative", data:businessCase.conservative.cumulative, borderColor:"#888780", backgroundColor:"rgba(136,135,128,0.1)", borderDash:[2,3], borderWidth:1.5, pointRadius:0, tension:0.15 },
-        { label:"Realistic",    data:bcReal.cumulative,                    borderColor:"#185FA5", backgroundColor:"#185FA5",                borderWidth:2,                                   pointRadius:0, tension:0.15, fill:false },
-        { label:"Optimistic",   data:businessCase.optimistic.cumulative,   borderColor:"#85B7EB", backgroundColor:"rgba(133,183,235,0.1)",  borderDash:[6,4], borderWidth:1.5, pointRadius:0, tension:0.15 }
+        { label:"Conservative", data:businessCase.conservative.cumulative, borderColor:chartTheme.neutral, backgroundColor:"rgba(136,135,128,0.1)", borderDash:[2,3], borderWidth:1.5, pointRadius:0, tension:0.15 },
+        { label:"Realistic",    data:bcReal.cumulative,                    borderColor:chartTheme.accent, backgroundColor:chartTheme.accent,                borderWidth:2,                                   pointRadius:0, tension:0.15, fill:false },
+        { label:"Optimistic",   data:businessCase.optimistic.cumulative,   borderColor:chartTheme.accent, backgroundColor:"rgba(133,183,235,0.1)",  borderDash:[6,4], borderWidth:1.5, pointRadius:0, tension:0.15 }
       ]
     },
     options: {
       responsive: true, maintainAspectRatio: false, animation: false,
       plugins: {
-        legend: { display:true, position:"bottom", labels:{ color:chartTheme.textMuted, boxWidth:12, boxHeight:12, font:{ family:"DM Sans", size:11 } } },
+        legend: { display:true, position:"bottom", labels:{ color:chartTheme.textMuted, boxWidth:12, boxHeight:12, font:{ family:"Figtree", size:13 } } },
         tooltip: {
           callbacks: {
             label: function(ctx) {
@@ -2476,7 +1973,7 @@ function App() {
           grid: { display:false, drawTicks:false },
           border: { display:false },
           ticks: {
-            color:chartTheme.textMuted, font:{ family:"JetBrains Mono", size:10 },
+            color:chartTheme.textMuted, font:{ family:"Figtree", size:12 },
             callback: function(val, idx) { return ((idx+1) % 6 === 0) ? "M" + (idx+1) : ""; },
             maxRotation: 0, autoSkip: false
           }
@@ -2485,7 +1982,7 @@ function App() {
           grid: { color:chartTheme.gridSubtle, drawTicks:false },
           border: { display:false },
           ticks: {
-            color:chartTheme.textMuted, font:{ family:"JetBrains Mono", size:10 },
+            color:chartTheme.textMuted, font:{ family:"Figtree", size:12 },
             callback: function(val) { return fmtBigCost(val, currency); }
           }
         }
@@ -2499,14 +1996,14 @@ function App() {
     data: {
       labels: ["Year 1", "Year 2", "Year 3"],
       datasets: [
-        { label:"Cost",    data:businessCase.annual.map(function(a){ return a.cost; }),    backgroundColor:"#888780", borderRadius:4 },
-        { label:"Benefit", data:businessCase.annual.map(function(a){ return a.benefit; }), backgroundColor:"#185FA5", borderRadius:4 }
+        { label:"Cost",    data:businessCase.annual.map(function(a){ return a.cost; }),    backgroundColor:chartTheme.neutral, borderRadius:4 },
+        { label:"Benefit", data:businessCase.annual.map(function(a){ return a.benefit; }), backgroundColor:chartTheme.accent, borderRadius:4 }
       ]
     },
     options: {
       responsive: true, maintainAspectRatio: false, animation: false,
       plugins: {
-        legend: { display:true, position:"bottom", labels:{ color:chartTheme.textMuted, boxWidth:12, boxHeight:12, font:{ family:"DM Sans", size:11 } } },
+        legend: { display:true, position:"bottom", labels:{ color:chartTheme.textMuted, boxWidth:12, boxHeight:12, font:{ family:"Figtree", size:13 } } },
         tooltip: {
           callbacks: {
             label: function(ctx) { return ctx.dataset.label + ": " + fmtBigCost(ctx.parsed.y, currency); }
@@ -2517,13 +2014,13 @@ function App() {
         x: {
           grid: { display:false, drawTicks:false },
           border: { display:false },
-          ticks: { color:chartTheme.textMuted, font:{ family:"DM Sans", size:11 } }
+          ticks: { color:chartTheme.textMuted, font:{ family:"Figtree", size:13 } }
         },
         y: {
           grid: { color:chartTheme.gridSubtle, drawTicks:false },
           border: { display:false },
           ticks: {
-            color:chartTheme.textMuted, font:{ family:"JetBrains Mono", size:10 },
+            color:chartTheme.textMuted, font:{ family:"Figtree", size:12 },
             callback: function(val) { return fmtBigCost(val, currency); }
           }
         }
@@ -2531,26 +2028,12 @@ function App() {
     }
   };
 
-  var bcSection = e("div", { className:"bc-section" },
-    e("div", { className:"bc-header", onClick:function(){ setBcExpanded(!bcExpanded); } },
-      e("div", { className:"bc-header-content" },
-        e("div", { className:"bc-header-title" },
-          "Business Case",
-          e("span", { className:"bc-beta-badge" }, "Beta")
-        ),
-        e("div", { className:"bc-header-sub" }, "Estimate ROI, payback period, and net value over 3 years")
-      ),
-      e("button", { className:"bc-toggle", onClick:function(ev){ ev.stopPropagation(); setBcExpanded(!bcExpanded); } },
-        bcExpanded ? "\u25B2 Hide" : "\u25BC Show"
-      )
-    ),
-    bcExpanded && e("div", { className:"bc-body" },
-      e("div", { className:"bc-disclaimer" },
-        e("strong", null, "Business case estimates depend on assumptions you provide below."),
-        " Use Conservative / Realistic / Optimistic ranges to model uncertainty. This is not a replacement for a formal financial business case \u2014 adjust all values to match your context before sharing with stakeholders."
-      ),
+  var bcSection = e("details", { className:"fold", open:bcExpanded, onToggle:function(ev){ setBcExpanded(ev.currentTarget.open); } },
+    e("summary", null, e("span", null, "Business case (beta)", e("small", null, "Return, payback, and net value over three years"))),
+    bcExpanded && e("div", { className:"fold-body" },
+      e("p", { className:"hint" }, "The result depends on the benefits and costs you enter here. It does not replace a formal financial review."),
 
-      e("div", { className:"bc-section-heading" }, "Implementation & Platform"),
+      e("div", { className:"bc-section-heading" }, "Implementation and platform"),
       e("div", { className:"bc-input-grid-3" },
         e("div", null,
           e("label", { className:"label" }, "One-time implementation cost"),
@@ -2566,10 +2049,10 @@ function App() {
         )
       ),
 
-      e("div", { className:"bc-section-heading" }, "Expected Annual Benefits per Use Case"),
+      e("div", { className:"bc-section-heading" }, "Expected benefit per use case and year"),
       e("div", null,
         e("div", { className:"bc-uc-benefit-row head" },
-          e("div", null, "Use Case"),
+          e("div", null, "Use case"),
           e("div", { className:"right" }, "Conservative"),
           e("div", { className:"right" }, "Realistic"),
           e("div", { className:"right" }, "Optimistic")
@@ -2584,9 +2067,9 @@ function App() {
         })
       ),
 
-      e("div", { className:"bc-section-heading" }, "Ramp-up & Discount"),
+      e("div", { className:"bc-section-heading" }, "Ramp-up and discount"),
       e("button", { className:"bc-advanced-toggle", onClick:function(){ setBcAdvancedOpen(!bcAdvancedOpen); } },
-        bcAdvancedOpen ? "\u25BE Hide advanced settings" : "\u25B8 Show advanced settings"
+        bcAdvancedOpen ? "Hide ramp-up settings" : "Show ramp-up settings"
       ),
       bcAdvancedOpen && e("div", { className:"bc-advanced-grid" },
         e("div", null,
@@ -2641,8 +2124,9 @@ function App() {
     )
   );
 
-  var rateCardEl = e("div", { className:"card", style:{ marginTop:20 } },
-    e("div", { className:"card-label" }, "Rate Card Reference (Production)"),
+  var rateCardEl = e("details", { className:"fold" },
+    e("summary", null, e("span", null, "Rate card", e("small", null, "Official Salesforce rates, December 2026"))),
+    e("div", { className:"fold-body" },
     e("div", { className:"table-wrap" },
       e("table", { className:"table" },
         e("thead", null,
@@ -2659,36 +2143,37 @@ function App() {
             return (rc.options || [Object.assign({}, rc, { id:"", label:"" })]).map(function(o) {
               return e("tr", { key:rc.id+o.id },
                 e("td", { className:"name" }, rc.name + (o.label ? ": " + lowerFirst(o.label) : "")),
-                e("td", { style:{ color:"var(--text-muted)" } }, o.flex.type),
-                e("td", { className:"right accent" }, o.flex.rate ? fmtInt(o.flex.rate) : "Free"),
+                e("td", null, o.flex.type),
+                e("td", { className:"right" }, o.flex.rate ? fmtInt(o.flex.rate) : "Free"),
                 e("td", { className:"right" }, fmtInt(o.rate)),
-                e("td", { style:{ color:"var(--text-muted)" } }, rc.unit)
+                e("td", null, rc.unit)
               );
             });
           })
         )
       )
     ),
-    e("div", { className:"rate-card-note" },
+    e("div", { className:"hint" },
       "Flex Credits rates are base rates. Within a month, each Flex usage type drops to 80% of the base rate after 300,000 credits, 40% after 1.5 million, and 20% after 12.5 million. Test runs use the sandbox rate, which is 20% lower. Sources: ",
       e("a", { href:"https://www.salesforce.com/agentforce/rates/", target:"_blank", rel:"noopener" }, "Flex Credits Rate Card"), " (December 15, 2026), ",
       e("a", { href:"https://www.salesforce.com/data/rates/multipliers/", target:"_blank", rel:"noopener" }, "Data Services Rate Card"), " (November 2026), and ",
       e("a", { href:"https://www.salesforce.com/data/pricing/", target:"_blank", rel:"noopener" }, "Data 360 pricing"), ".",
       e("br"), e("br"),
       "To keep estimates easy to read, this calculator groups the most common usage types. Not included: data transforms, outbound data shares, Private Connect, code extension, storage, and real-time profiles.")
+    )
   );
 
-  var noticeEl = notice && e("div", { className:"template-banner notice", role:"status" },
+  var noticeEl = notice && e("div", { className:"notice", role:"status" },
     e("div", { style:{ flex:1, minWidth:0 } },
       notice.text,
-      notice.canRestore && e("button", { className:"notice-action", onClick:restorePrevious }, "Go back to my own estimate"),
+      notice.canRestore && e("button", { type:"button", className:"btn-link", onClick:restorePrevious }, "Go back to my own estimate"),
       notice.url && e("input", { className:"input", readOnly:true, value:notice.url, "aria-label":"Share link", style:{ marginTop:8 },
         onFocus:function(ev){ ev.target.select(); } })
     ),
-    e("button", { className:"template-banner-close", "aria-label":"Close message", onClick:function(){ setNotice(null); } }, "\u00d7")
+    e("button", { type:"button", className:"close", "aria-label":"Close message", onClick:function(){ setNotice(null); } }, "\u00d7")
   );
 
-  var footerEl = e("div", { className:"footer" },
+  var footerEl = e("footer", { className:"footer" },
     e("div", { style:{ marginBottom:8 } },
       e("strong", null, "Disclaimer: "),
       "This calculator provides estimates based on the official Salesforce rate cards for Flex Credits (December 15, 2026) and Data Services Credits (November 2026). Actual consumption may vary. The cost per 100K credits and currency can be adjusted to match your negotiated contract rate. Salesforce ingestion from native connectors (Sales Cloud, Service Cloud, Marketing Cloud Engagement, Marketing Cloud Personalization, Commerce Cloud) is free since September 2025. Always verify contractual rates with your Salesforce Account Executive."
@@ -2706,25 +2191,9 @@ function App() {
     e("div", { className:"tm" }, "Salesforce, Data 360, and Data Cloud are trademarks of Salesforce, Inc. This project is not affiliated with or endorsed by Salesforce.")
   );
 
-  function renderTemplateCard(tpl, onClick) {
-    var usageNames = Object.keys(tpl.usages).map(function(k) {
-      var rc = RATE_CARD.find(function(r){ return r.id===k; });
-      return rc ? rc.name : k;
-    });
-    var est = estimateTemplate(tpl);
-    return e("div", { key:tpl.templateId, className:"template-card", onClick:onClick },
-      e("div", { className:"template-card-name" }, tpl.name),
-      e("div", { className:"template-card-desc" }, tpl.description),
-      e("div", { className:"template-card-tags" },
-        usageNames.map(function(n){ return e("span", { key:n, className:"template-card-tag" }, n); })
-      ),
-      e("div", { className:"template-card-estimate" }, "\u2248 "+fmtCost(est.costs[0], "$")+" per year at list price")
-    );
-  }
-
   function renderQuickModeBody(isLobby) {
     return [
-      e("div", { className:"ai-card-desc", key:"d" }, "Tell us what you want to achieve with Data 360 in plain language. AI will configure the calculator for you."),
+      e("div", { className:"ai-card-desc", key:"d" }, "Include customer numbers, data sources, and how often things should run."),
       e("textarea", {
         key:"t", className:"ai-textarea", disabled:aiLoading,
         value:aiPrompt, onChange:function(ev){ setAiPrompt(ev.target.value); },
@@ -2740,7 +2209,7 @@ function App() {
         e("div", { className:"ai-hint" },
           apiKey
             ? "Powered by Claude"
-            : e("span", null, "Requires an Anthropic API key \u2192 Set up in ", e("a", { onClick:openSettings }, "\u2699 Settings"))
+            : e("span", null, "Requires an Anthropic API key \u2192 Set up in ", e("button", { type:"button", className:"btn-link", onClick:openSettings }, "Settings"))
         )
       ),
       aiError && e("div", { className:"ai-error", key:"e" }, aiError)
@@ -2753,7 +2222,7 @@ function App() {
         e("div", { className:"ai-actions", key:"a" },
           e("button", { className:"btn-ai", onClick:openSettings }, "Set up API key first"),
           e("div", { className:"ai-hint" },
-            e("span", null, "Requires an Anthropic API key \u2192 Set up in ", e("a", { onClick:openSettings }, "\u2699 Settings"))
+            e("span", null, "Requires an Anthropic API key \u2192 Set up in ", e("button", { type:"button", className:"btn-link", onClick:openSettings }, "Settings"))
           )
         )
       ];
@@ -2813,10 +2282,6 @@ function App() {
   }
   function renderAICard(isLobby) {
     return e("div", { className:"ai-card" },
-      e("div", { className:"ai-card-header" },
-        e("span", { className:"ai-card-sparkle" }, "\u2728"),
-        e("div", { className:"ai-card-name" }, "Describe your use case")
-      ),
       e("div", { className:"ai-mode-tabs" },
         e("button", {
           className:"ai-mode-tab" + (aiMode==="quick"?" active":""),
@@ -2831,339 +2296,195 @@ function App() {
     );
   }
 
-  /* ── Render: Lobby ─────────────────────────────────────── */
+  var money = function(n) { return fmtCost(n, currency); };
+
+  function renderTemplates(onPick, onBlank) {
+    return e("div", null,
+      TEMPLATE_CATEGORIES.map(function(cat) {
+        return e("div", { key:cat.id },
+          e("h3", { className:"h3", style:{ marginBottom:12 } }, cat.label),
+          e("div", { className:"tpls" },
+            TEMPLATES.filter(function(t){ return t.category === cat.id; }).map(function(tpl) {
+              return e("button", { key:tpl.templateId, type:"button", className:"tpl", title:tpl.description, onClick:function(){ onPick(tpl); } },
+                e("b", null, tpl.name),
+                e("span", null, tpl.description.split(/\. (?=[A-Z])/)[0].replace(/\.$/, "") + "."),
+                e("em", null, fmtCost(estimateTemplate(tpl).costs[0], "$"), e("small", null, " in year 1")));
+            })
+          )
+        );
+      }),
+      e("button", { type:"button", className:"btn-ghost", onClick:onBlank }, "Start with an empty estimate")
+    );
+  }
+
+  /* ── Render: start page ────────────────────────────────── */
   if (view === "lobby") {
     return e("div", null,
       headerEl,
-      e("div", { className:"container" },
+      e("main", { className:"container" },
         settingsModal,
-        /* Intro */
-        e("div", { className:"intro" },
-          e("p", null,
-            e("strong", null, "Purpose: "),
-            "This calculator estimates credit consumption and associated costs for Salesforce Data 360 use cases. It covers Flex Credits, profile-based pricing, and the earlier Data Services Credits, and helps architects, consultants, and business users plan and budget Data 360 implementations."
-          ),
-          e("p", null,
-            e("strong", null, "How to use: "),
-            "Select the usage types relevant to your use case, configure volume, frequency, and expected YoY growth. The calculator projects credit consumption and costs over three years. You can adjust the cost per 100K credits and currency to match your negotiated contract rate \u2014 the Salesforce list price is $500."
-          )
+        noticeEl,
+        e(QuickEstimate, { onRefine:refineQuick }),
+        e("section", { className:"block" },
+          e("h2", { className:"h2" }, "Start from a typical project"),
+          e("p", { className:"sub" }, "Each template opens with realistic volumes that you can change."),
+          renderTemplates(lobbySelectTemplate, lobbyStartBlank)
         ),
-        /* Template grid */
-        e("div", { className:"lobby-section" },
-          e("div", { className:"lobby-heading" }, "Choose a starting point"),
-          e("div", { className:"lobby-subheading" }, "Pick a template to pre-fill your calculator with realistic estimates, or build your own from scratch."),
-          e("div", { className:"blank-card", onClick:lobbyStartBlank },
-            e("div", { className:"blank-card-icon" }, "\u270e"),
-            e("div", null,
-              e("div", { className:"blank-card-name" }, "Blank / Custom"),
-              e("div", { className:"blank-card-desc" }, "Start with a blank canvas. Select usage types and set your own volumes manually.")
-            )
-          ),
-          renderAICard(true),
-          TEMPLATE_CATEGORIES.map(function(cat) {
-            var catTemplates = TEMPLATES.filter(function(t){ return t.category === cat.id; });
-            if (!catTemplates.length) return null;
-            return e("div", { key:cat.id },
-              e("div", { className:"template-category" }, cat.label),
-              e("div", { className:"lobby-template-grid" },
-                catTemplates.map(function(tpl) {
-                  return renderTemplateCard(tpl, function(){ lobbySelectTemplate(tpl); });
-                })
-              )
-            );
-          })
+        e("section", { className:"block" },
+          e("h2", { className:"h2" }, "Describe it in your own words"),
+          e("p", { className:"sub" }, "Claude turns your description into an estimate. You need your own Anthropic API key."),
+          renderAICard(true)
         ),
-        rateCardEl,
+        e("section", { className:"block" }, rateCardEl),
         footerEl
       )
     );
   }
 
-  /* ── Render: Workspace ─────────────────────────────────── */
+  /* ── Render: workspace ─────────────────────────────────── */
+  var multi = useCases.length > 1;
+  var driverRows = multi ? useCaseRows(globalAgg, money)
+    : activeCalc.results.map(function(r){ return { name:r.name, value:r.costs[0], label:r.costs[0] ? money(r.costs[0]) : "Free" }; });
+  if (globalAgg.license && globalAgg.license.adjust[0] > 0) driverRows.push({ name:"Profile licenses, less included credits", value:globalAgg.license.adjust[0], label:money(globalAgg.license.adjust[0]) });
+  var totalText = money(globalTotals.costs[0]);
+
+  function numbersTable(caption, first, rows, totalLabel, totals, extraRow) {
+    var cells = function(t) {
+      return t.credits.map(function(c,i){ return e("td", { key:"c"+i, className:"right" }, fmtCr(c)); })
+        .concat(t.costs.map(function(c,i){ return e("td", { key:"m"+i, className:"right" }, money(c)); }));
+    };
+    return e("div", { className:"table-wrap" }, e("table", { className:"table" },
+      e("caption", null, caption),
+      e("thead", null, e("tr", null, e("th", { scope:"col" }, first),
+        ["Credits Y1","Credits Y2","Credits Y3","Cost Y1","Cost Y2","Cost Y3"].map(function(h){ return e("th", { key:h, scope:"col", className:"right" }, h); }))),
+      e("tbody", null,
+        rows.map(function(r,i){ return e("tr", { key:i }, e("td", { className:"name" }, r.name, r.shared && e("span", { className:"shared-badge" }, " (shared)")), cells(r)); }),
+        extraRow,
+        e("tr", { className:"total" }, e("td", { className:"name" }, totalLabel), cells(totals)))
+    ));
+  }
+
   return e("div", null,
     headerEl,
-
-    e("div", { className:"container" },
-
+    e("main", { className:"container" },
       settingsModal,
-
-      /* Back to lobby */
-      e("div", { className:"workspace-bar" },
-        e("button", { className:"back-to-lobby", onClick:handleBackToLobby }, "\u2190 New calculation"),
-        e("span", { className:"saved-hint" }, viewingShare ? "Shared estimate, not saved yet" : "Saved in this browser"),
-        e("button", { className:"share-btn", onClick:shareEstimate }, "Copy share link")
-      ),
-      noticeEl,
-
-      e("fieldset", { className:"models" },
-        e("legend", { className:"label" }, "Your Salesforce contract"),
-        e("div", { className:"models-grid" },
-          MODELS.map(function(m) {
-            return e("label", { key:m.id, className:"model"+(m.id===model?" selected":"") },
-              e("span", { className:"model-name" },
-                e("input", { type:"radio", name:"contract-model", checked:m.id===model, onChange:function(){ setModel(m.id); } }),
-                m.name),
-              e("span", { className:"model-hint" }, m.hint),
-              e("span", { className:"model-cost" }, fmtCost(estimates[m.id].totals.costs[0], currency), e("small", null, " in year 1"))
-            );
-          })
-        ),
-        activeModel.fee && e("div", { className:"model-fields" },
-          e("div", null,
-            e("label", { className:"label", htmlFor:"profiles" }, "Billable profiles"),
-            e(NumberInput, { id:"profiles", value:profiles, onChange:setProfiles })
+      e("div", { className:"split" },
+        e("div", null,
+          e("div", { className:"workspace-bar" },
+            e("button", { type:"button", className:"btn-link", onClick:handleBackToLobby }, "\u2190 Start over"),
+            e("span", { className:"hint" }, viewingShare ? "Shared estimate, not saved yet" : "Saved in this browser")
           ),
-          e("div", null,
-            e("label", { className:"label", htmlFor:"profile-fee" }, "Price per 1,000 profiles / year"),
-            e("input", { id:"profile-fee", type:"number", min:0, className:"input", value:fees[model],
-              onChange:function(ev){ setFees(Object.assign({}, fees, { [model]:Math.max(0, Number(ev.target.value)) })); } })
-          )
-        ),
-        e("div", { className:"usage-option-hint" }, activeModel.fee
-          ? "Billable profiles are your known unified profiles plus 4% of anonymous profiles. The license includes " + fmtInt(activeModel.included * profiles) + " Flex Credits per year and up to " + activeModel.limits + "."
-          : "The prices compare the same usage at the same credit price. Profile prices assume " + fmtInt(profiles) + " profiles; select Profiles to change that.")
-      ),
+          noticeEl,
+          e("nav", { className:"tabs", "aria-label":"Use cases" },
+            useCases.map(function(uc) {
+              var name = uc.name || "Use Case " + uc.id, on = uc.id === activeTab && !showTemplates;
+              return e("span", { key:uc.id, className:"tab" + (on ? " active" : "") },
+                e("button", { type:"button", "aria-current":on ? "true" : undefined, onClick:function(){ setActiveTab(uc.id); setShowTemplates(false); } }, name),
+                multi && on && e("button", { type:"button", className:"close", "aria-label":"Delete " + name, onClick:function(){ deleteUseCase(uc.id); } }, "\u00d7"));
+            }),
+            e("button", { type:"button", className:"btn-link tab-add", onClick:function(){ setShowTemplates(!showTemplates); } }, showTemplates ? "Cancel" : "Add use case")
+          ),
 
-      /* Top bar – global params only */
-      e("div", { className:"top-bar" },
-        e("div", null,
-          e("label", { className:"label" }, "Cost per 100K Credits"),
-          e("div", { className:"cost-group" },
-            e("select", {
-              className:"select", value:currency,
-              onChange:function(ev){ setCurrency(ev.target.value); }
-            }, CURRENCIES.map(function(c){ return e("option",{key:c.symbol,value:c.symbol},c.label); })),
-            e("input", { type:"number", className:"input", value:costPer100K, min:0,
-              onChange:function(ev){ setCostPer100K(Number(ev.target.value)); } })
-          )
-        ),
-        e("div", null,
-          e("label", { className:"label" }, "Test Volume %"),
-          e("input", { type:"number", className:"input", value:testVol, onChange:function(ev){ setTestVol(Number(ev.target.value)); } })
-        ),
-        e("div", null,
-          e("label", { className:"label" }, "Test Runs / Year"),
-          e("input", { type:"number", className:"input", value:testRuns, onChange:function(ev){ setTestRuns(Number(ev.target.value)); } })
-        )
-      ),
-
-      /* Global summary cards */
-      e("div", { className:"summary-grid" },
-        e(SummaryCard, {
-          label: ["Total credits", e(HelpPopover, { key:"h", id:"help-total-credits", label:"Total credits", text:"Sum of credits consumed across active use cases. Shared usage types are counted once globally using the maximum volume across use cases that mark them as shared." })],
-          vals:globalTotals.credits, fmt:fmtCr,
-          accent:"linear-gradient(90deg,#00d2d2,#0088ff)"
-        }),
-        e(SummaryCard, {
-          label: [activeModel.fee ? "Total cost (licenses and credits)" : "Total cost (at "+currency+fmtInt(costPer100K)+" / 100K credits)", e(HelpPopover, { key:"h", id:"help-total-cost", label:"Total cost", text:"Credits multiplied by your cost per 100K credits. With a profile contract, the license fee is added and the included credits are deducted. Flex Credits get cheaper with volume: each usage type has monthly tiers at 80%, 40%, and 20% of the base rate." })],
-          vals:globalTotals.costs, fmt:function(n){ return fmtCost(n, currency); },
-          accent:"linear-gradient(90deg,#0088ff,#7c4dff)"
-        })
-      ),
-      e("div", {
-        className:"visually-hidden",
-        "aria-live":"polite",
-        "aria-atomic":"true"
-      }, liveMsg),
-
-      /* Use-case comparison table */
-      useCases.length > 1 && e("div", { className:"card", style:{ marginBottom:14 } },
-        e("div", { className:"card-label" }, "Use Case Comparison"),
-        e("div", { className:"table-wrap" },
-          e("table", { className:"table" },
-            e("thead", null,
-              e("tr", null,
-                e("th", null, "Use Case"),
-                e("th", { className:"right" }, "Credits Y1"),
-                e("th", { className:"right" }, "Credits Y2"),
-                e("th", { className:"right" }, "Credits Y3"),
-                e("th", { className:"right" }, "Cost Y1"),
-                e("th", { className:"right" }, "Cost Y2"),
-                e("th", { className:"right" }, "Cost Y3")
-              )
+          showTemplates ? e("div", null,
+            e("h1", { className:"h2", style:{ marginBottom:20 } }, "Add a use case"),
+            renderTemplates(addFromTemplate, addBlankUseCase),
+            e("h2", { className:"h3", style:{ margin:"40px 0 12px" } }, "Describe it in your own words"),
+            renderAICard(false)
+          ) : e("div", null,
+            activeUC.showTemplateBanner && activeUC.fromTemplate && e("div", { className:"notice" },
+              e("div", null, activeUC.fromTemplate === "AI-configured"
+                ? "Claude filled this in from your description. Check the volumes before you use the result."
+                : "These volumes are typical values. Change them to match your company."),
+              e("button", { type:"button", className:"close", "aria-label":"Close message", onClick:dismissBanner }, "\u00d7")
             ),
-            e("tbody", null,
-              allCalcs.map(function(uc) {
-                return e("tr", { key:uc.id },
-                  e("td", { className:"name" }, uc.name),
-                  uc.totals.credits.map(function(c,i){ return e("td",{key:"c"+i,className:"right accent"},fmtCr(c)); }),
-                  uc.totals.costs.map(function(c,i){ return e("td",{key:"$"+i,className:"right"},fmtCost(c,currency)); })
-                );
-              }),
-              globalAgg.license && e("tr", null,
-                e("td", { className:"name" }, "Profile licenses, less included credits"),
-                [0,1,2].map(function(i){ return e("td",{key:"l"+i}); }),
-                globalAgg.license.adjust.map(function(c,i){ return e("td",{key:"a"+i,className:"right"},(c<0?"\u2212":"")+fmtCost(Math.abs(c),currency)); })
-              ),
-              e("tr", { className:"total" },
-                e("td", { className:"name" }, "Total"),
-                globalTotals.credits.map(function(c,i){ return e("td",{key:"tc"+i,className:"right accent"},fmtCr(c)); }),
-                globalTotals.costs.map(function(c,i){ return e("td",{key:"t$"+i,className:"right"},fmtCost(c,currency)); })
-              )
-            )
+            e("input", { ref:nameRef, type:"text", className:"name-input", "aria-label":"Use case name", placeholder:"Name this use case",
+              value:activeUC.name, onChange:function(ev){ updateUCField("name", ev.target.value); } }),
+            e("p", { className:"sub", style:{ margin:"10px 0 0" } }, activeCount
+              ? "Switch on what this use case needs and adjust the volumes."
+              : "Switch on what this use case needs. The cost appears as soon as you do."),
+            CATEGORIES.map(function(cat) {
+              return e("section", { key:cat, className:"cat" },
+                e("h2", { className:"h3" }, cat),
+                RATE_CARD.filter(function(rc){ return rc.cat === cat; }).map(function(rc) {
+                  return e(UsageRow, { key:rc.id, rc:rc, state:activeUC.usages[rc.id], model:model,
+                    onToggle:toggle, onChange:change, onToggleShared:toggleShared,
+                    infoOpen:infoOpen === rc.id, onInfoToggle:toggleInfo, sharedHintVisible:sharedHintForId === rc.id });
+                })
+              );
+            })
           )
         ),
-        globalAgg.hasShared && e("div", { className:"shared-sum-note", style:{ marginTop:12, marginBottom:0 } },
-          e("strong", null, "Total reflects shared usage types counted once"),
-          " (max volume across use cases). Sum of individual use case totals would be: ",
-          fmtCr(globalAgg.naive.credits[0]),
-          " credits / ",
-          fmtCost(globalAgg.naive.costs[0], currency),
-          "."
+
+        e("aside", { className:"panel", id:"result", "aria-label":"Your estimate" },
+          e("div", { className:"panel-label" }, "Estimated cost in year 1"),
+          e("div", { className:"panel-total" + (totalText.length > 10 ? " long" : "") }, totalText),
+          e("dl", { className:"years" },
+            e("div", null, e("dt", null, "Year 2"), e("dd", null, money(globalTotals.costs[1]))),
+            e("div", null, e("dt", null, "Year 3"), e("dd", null, money(globalTotals.costs[2]))),
+            e("div", null, e("dt", null, "Credits, year 1"), e("dd", null, fmtCr(globalTotals.credits[0])))
+          ),
+          e("button", { type:"button", className:"btn-panel", onClick:shareEstimate }, "Copy share link"),
+          e("fieldset", null,
+            e("legend", { className:"visually-hidden" }, "Your Salesforce contract"),
+            e("h3", { "aria-hidden":"true" }, "Your Salesforce contract"),
+            MODELS.map(function(m) {
+              return e("label", { key:m.id, className:"contract" + (m.id === model ? " selected" : "") },
+                e("input", { type:"radio", name:"contract-model", checked:m.id === model, onChange:function(){ setModel(m.id); } }),
+                e("span", null, m.name),
+                e("b", null, money(estimates[m.id].totals.costs[0])));
+            })
+          ),
+          activeModel.fee && e("div", { className:"contract-fields" },
+            e("div", null,
+              e("label", { className:"label", htmlFor:"profiles" }, "Billable profiles"),
+              e(NumberInput, { id:"profiles", value:profiles, onChange:setProfiles })),
+            e("div", null,
+              e("label", { className:"label", htmlFor:"profile-fee" }, "Price per 1,000"),
+              e("input", { id:"profile-fee", type:"number", min:0, className:"input", value:fees[model],
+                onChange:function(ev){ setFees(Object.assign({}, fees, { [model]:Math.max(0, Number(ev.target.value)) })); } }))
+          ),
+          e("p", { className:"panel-note", style:{ marginTop:10 } }, activeModel.fee
+            ? "Billable profiles are your known unified profiles plus 4% of anonymous profiles. The license includes " + fmtInt(activeModel.included * profiles) + " Flex Credits per year and up to " + activeModel.limits + "."
+            : activeModel.hint + " Profile prices assume " + fmtInt(profiles) + " profiles."),
+          driverRows.length > 0 && globalTotals.costs[0] > 0 && e("div", null, e("h3", null, "Where the money goes"), e(BarRows, { rows:driverRows }))
         )
       ),
+      e("div", { className:"visually-hidden", "aria-live":"polite", "aria-atomic":"true" }, liveMsg),
 
-      /* Credit distribution by use case */
-      useCases.length > 1 && globalTotals.credits[0] > 0 && e("div", { className:"card", style:{ marginBottom:14 } },
-        e("div", { className:"card-label" }, "Credit Distribution by Use Case \u2013 Year 1"),
-        e(BreakdownBar, { data:allCalcs.filter(function(uc){ return uc.totals.credits[0]>0; }).map(function(uc){ return { name:uc.name, credits:uc.totals.credits }; }) })
-      ),
-
-      /* Credit distribution by usage type for active UC */
-      activeCalc.results.length > 0 && e("div", { className:"card", style:{ marginBottom:36 } },
-        e("div", { className:"card-label" }, "Credit Distribution"+(activeUC.name?" \u2013 "+activeUC.name:"")+" \u2013 Year 1"),
-        e(BreakdownBar, { data:activeCalc.results })
-      ),
-
-      /* Tab bar */
-      e("div", { className:"tabs", role:"tablist", "aria-label":"Use cases" },
-        useCases.map(function(uc) {
-          return e("button", {
-            key:uc.id,
-            role:"tab",
-            id:"usecase-tab-"+uc.id,
-            "aria-selected": uc.id===activeTab ? "true" : "false",
-            "aria-controls":"usecase-panel-"+uc.id,
-            tabIndex: uc.id===activeTab ? 0 : -1,
-            className:"tab"+(uc.id===activeTab?" active":""),
-            onClick:function(){ setActiveTab(uc.id); setShowTemplates(false); }
-          },
-            e("span", null, uc.name || "Use Case "+uc.id),
-            useCases.length > 1 && e("button", {
-              className:"tab-close",
-              "aria-label":"Delete "+(uc.name||"Use Case "+uc.id),
-              onClick:function(ev){ ev.stopPropagation(); deleteUseCase(uc.id); }
-            }, "\u00d7")
-          );
-        }),
-        e("button", { className:"tab-add", onClick:function(){ setShowTemplates(true); } }, "+ Add use case")
-      ),
-
-      /* Template dialog */
-      showTemplates && e("div", { className:"template-dialog" },
-        e("div", { className:"template-dialog-header" }, "Choose a starting point"),
-        e("div", { className:"template-dialog-hint" }, "Templates provide realistic starting configurations for common Data 360 scenarios. All values are estimates \u2014 adjust volumes and frequencies to match your specific implementation."),
-        e("div", { className:"blank-card", onClick:addBlankUseCase },
-          e("div", { className:"blank-card-icon" }, "\u270e"),
+      e("details", { className:"fold" },
+        e("summary", null, e("span", null, "Prices and test runs", e("small", null, money(costPer100K) + " per 100,000 credits, " + testVol + "% test volume, " + testRuns + " test runs a year"))),
+        e("div", { className:"fold-body fields" },
           e("div", null,
-            e("div", { className:"blank-card-name" }, "Blank / Custom"),
-            e("div", { className:"blank-card-desc" }, "Start with a blank canvas. Select usage types and set your own volumes manually.")
-          )
-        ),
-        renderAICard(false),
-        TEMPLATE_CATEGORIES.map(function(cat) {
-          var catTemplates = TEMPLATES.filter(function(t){ return t.category === cat.id; });
-          if (!catTemplates.length) return null;
-          return e("div", { key:cat.id },
-            e("div", { className:"template-category" }, cat.label),
-            e("div", { className:"template-grid" },
-              catTemplates.map(function(tpl) {
-                return renderTemplateCard(tpl, function(){ addFromTemplate(tpl); });
-              })
-            )
-          );
-        })
-      ),
-
-      /* Template banner */
-      !showTemplates && activeUC.showTemplateBanner && activeUC.fromTemplate && e("div", { className:"template-banner" },
-        e("span", null,
-          activeUC.fromTemplate === "AI-configured"
-            ? "This use case was configured by AI based on your description. All values are estimates \u2014 review and adjust them to match your implementation."
-            : ["This use case was created from the ", e("strong", { key:"t" }, activeUC.fromTemplate), " template. All values are starting estimates \u2014 adjust them to match your implementation."]
-        ),
-        e("button", { className:"template-banner-close", onClick:dismissBanner }, "\u00d7")
-      ),
-
-      /* Use case name */
-      !showTemplates && e("div", { style:{ marginBottom:20 } },
-        e("label", { className:"label" }, "Use Case Name"),
-        e("input", {
-          ref:nameRef,
-          type:"text", className:"input", placeholder:"e.g. Customer 360 Segmentation",
-          value:activeUC.name, onChange:function(ev){ updateUCField("name", ev.target.value); },
-          style:{ fontSize:15 }
-        })
-      ),
-
-      /* Section heading */
-      !showTemplates && e("h2", { className:"section-title" }, "Usage Types"),
-      !showTemplates && e("div", { className:"section-sub" },
-        activeCount > 0
-          ? "Toggle usage types relevant to your use case. "+activeCount+" active."
-          : "Toggle usage types relevant to your use case to get started."
-      ),
-
-      /* Usage types by category */
-      !showTemplates && CATEGORIES.map(function(cat) {
-        var items = RATE_CARD.filter(function(rc){ return rc.cat===cat; });
-        if (!items.length) return null;
-        return e("div", { key:cat, style:{ marginBottom:24 } },
-          e("div", { className:"cat-heading" }, cat),
-          items.map(function(rc) {
-            return e(UsageRow, {
-              key:rc.id, rc:rc, state:activeUC.usages[rc.id], model:model,
-              onToggle:toggle, onChange:change, onToggleShared:toggleShared,
-              infoOpen:infoOpen===rc.id, onInfoToggle:toggleInfo,
-              sharedHintVisible:sharedHintForId===rc.id
-            });
-          })
-        );
-      }),
-
-      /* Detailed breakdown – active UC */
-      !showTemplates && activeCalc.results.length > 0 && e("div", { className:"card", style:{ marginTop:36 } },
-        e("div", { className:"card-label" }, "Detailed Breakdown"+(activeUC.name?" \u2013 "+activeUC.name:"")),
-        e("div", { className:"table-wrap" },
-          e("table", { className:"table" },
-            e("thead", null,
-              e("tr", null,
-                e("th", null, "Usage Type"),
-                e("th", { className:"right" }, "Credits Y1"),
-                e("th", { className:"right" }, "Credits Y2"),
-                e("th", { className:"right" }, "Credits Y3"),
-                e("th", { className:"right" }, "Cost Y1"),
-                e("th", { className:"right" }, "Cost Y2"),
-                e("th", { className:"right" }, "Cost Y3")
-              )
-            ),
-            e("tbody", null,
-              activeCalc.results.map(function(r) {
-                var costCls = r.shared ? "right shared-cost" : "right";
-                return e("tr", { key:r.name },
-                  e("td", { className:"name" },
-                    r.name,
-                    r.shared && e("span", { className:"shared-badge" }, "\u00b7 shared")
-                  ),
-                  r.credits.map(function(c,i){ return e("td",{key:"c"+i,className:"right accent"},fmtCr(c)); }),
-                  r.costs.map(function(c,i){ return e("td",{key:"$"+i,className:costCls},fmtCost(c,currency)); })
-                );
-              }),
-              e("tr", { className:"total" },
-                e("td", { className:"name" }, activeModel.fee ? "Total before licenses and included credits" : "Total"),
-                activeCalc.totals.credits.map(function(c,i){ return e("td",{key:"tc"+i,className:"right accent"},fmtCr(c)); }),
-                activeCalc.totals.costs.map(function(c,i){ return e("td",{key:"t$"+i,className:"right"},fmtCost(c,currency)); })
-              )
-            )
-          )
+            e("label", { className:"label", htmlFor:"credit-price" }, "Price per 100,000 credits"),
+            e("div", { className:"cost-group" },
+              e("select", { className:"select", "aria-label":"Currency", value:currency, onChange:function(ev){ setCurrency(ev.target.value); } },
+                CURRENCIES.map(function(c){ return e("option", { key:c.symbol, value:c.symbol }, c.label.slice(0, 3)); })),
+              e("input", { id:"credit-price", type:"number", className:"input", value:costPer100K, min:0, onChange:function(ev){ setCostPer100K(Number(ev.target.value)); } }))),
+          e("div", null,
+            e("label", { className:"label", htmlFor:"test-vol" }, "Test volume, % of production"),
+            e("input", { id:"test-vol", type:"number", min:0, className:"input", value:testVol, onChange:function(ev){ setTestVol(Number(ev.target.value)); } })),
+          e("div", null,
+            e("label", { className:"label", htmlFor:"test-runs" }, "Test runs per year"),
+            e("input", { id:"test-runs", type:"number", min:0, className:"input", value:testRuns, onChange:function(ev){ setTestRuns(Number(ev.target.value)); } }))
         )
       ),
-
-      !showTemplates && bcSection,
-
+      activeCalc.results.length > 0 && e("details", { className:"fold" },
+        e("summary", null, e("span", null, "All numbers", e("small", null, "Credits and cost for three years"))),
+        e("div", { className:"fold-body" },
+          multi && numbersTable("All use cases", "Use case", allCalcs.map(function(c){ return { name:c.name, credits:c.totals.credits, costs:c.totals.costs }; }), "Total", globalTotals,
+            globalAgg.license && e("tr", null,
+              e("td", { className:"name", colSpan:4 }, "Profile licenses, less included credits"),
+              globalAgg.license.adjust.map(function(c,i){ return e("td", { key:i, className:"right" }, (c < 0 ? "\u2212" : "") + money(Math.abs(c))); }))),
+          multi && globalAgg.naive.costs[0] - globalTotals.costs[0] >= 1 && e("p", { className:"hint", style:{ marginBottom:24 } },
+            "The total counts shared usage once. Added up separately, the use cases would cost " + money(globalAgg.naive.costs[0]) + " in year 1."),
+          numbersTable(activeCalc.name, "Usage type", activeCalc.results, activeModel.fee ? "Total before licenses and included credits" : "Total", activeCalc.totals)
+        )
+      ),
+      bcSection,
       rateCardEl,
       footerEl
-    )
+    ),
+    e(TotalBar, { value:totalText })
   );
 }
 
@@ -3183,14 +2504,13 @@ ErrorBoundary.prototype.render = function() {
   if (this.state.hasError) {
     var msg = _crashError ? _crashError.toString() : "Unknown error";
     var stack = _crashError && _crashError.stack ? _crashError.stack.split("\n").slice(0,8).join("\n") : "";
-    return e("div", { style:{ minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"'DM Sans',sans-serif" } },
+    return e("div", { style:{ minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"var(--font)" } },
       e("div", { style:{ maxWidth:600, padding:"0 24px" } },
-        e("div", { style:{ fontSize:48, marginBottom:16, textAlign:"center" } }, "\u26a0\ufe0f"),
-        e("div", { style:{ fontSize:16, fontWeight:600, color:"#e8eaed", marginBottom:8, textAlign:"center" } }, "Something went wrong"),
-        e("div", { style:{ fontSize:13, color:"#ff6b6b", lineHeight:1.6, marginBottom:12, padding:"12px 16px", background:"rgba(255,107,107,0.1)", border:"1px solid rgba(255,107,107,0.2)", borderRadius:8, fontFamily:"'JetBrains Mono',monospace", wordBreak:"break-word" } }, msg),
-        stack && e("pre", { style:{ fontSize:10, color:"rgba(255,255,255,0.3)", lineHeight:1.5, marginBottom:16, whiteSpace:"pre-wrap", wordBreak:"break-all" } }, stack),
+        e("div", { style:{ fontSize:16, fontWeight:600, marginBottom:8, textAlign:"center" } }, "Something went wrong"),
+        e("div", { style:{ fontSize:13, color:"var(--danger)", lineHeight:1.6, marginBottom:12, padding:"12px 16px", background:"rgba(255,107,107,0.1)", border:"1px solid rgba(255,107,107,0.2)", borderRadius:8, wordBreak:"break-word" } }, msg),
+        stack && e("pre", { style:{ fontSize:10, color:"var(--text-muted)", lineHeight:1.5, marginBottom:16, whiteSpace:"pre-wrap", wordBreak:"break-all" } }, stack),
         e("div", { style:{ textAlign:"center" } },
-          e("button", { onClick:function(){ window.location.reload(); }, style:{ background:"#00d2d2", color:"#0a0e17", border:"none", borderRadius:8, padding:"10px 24px", fontSize:13, fontWeight:600, cursor:"pointer" } }, "Reload page")
+          e("button", { onClick:function(){ window.location.reload(); }, style:{ background:"var(--fill)", color:"#fff", border:"none", borderRadius:8, padding:"10px 24px", fontSize:13, fontWeight:600, cursor:"pointer" } }, "Reload page")
         )
       )
     );
