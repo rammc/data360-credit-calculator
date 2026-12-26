@@ -88,6 +88,30 @@ export async function runChecks(newVisitor) {
       check("The business case shows results and charts", (await page.locator(".bc-metric-value").count()) === 3 && (await page.locator("canvas").count()) === 2);
     }),
 
+    visit("Changes in the detailed view", {}, async (page, total) => {
+      const years = () => page.locator(".years dd").allInnerTexts();
+      await page.getByRole("radio", { name: "Within minutes" }).check();
+      await refine(page);
+      const expected = amount(await total());
+
+      const guest = await newVisitor();
+      await guest.page.getByRole("radio", { name: "Instantly" }).check({ timeout: 8000 });
+      await refine(guest.page);
+      await guest.page.getByRole("button", { name: "React to behavior", exact: true }).click();
+      await guest.page.getByRole("radio", { name: "Within seconds or minutes" }).check();
+      await guest.page.getByRole("button", { name: "Add both" }).click();
+      await guest.page.waitForTimeout(150);
+      const later = amount(await guest.page.locator(".panel-total").innerText());
+      await guest.close();
+      check("Changing the speed later costs the same as choosing it first", near(later, expected, 0.01), `${expected} -> ${later}`);
+
+      await page.getByRole("button", { name: "First load of all customers", exact: true }).click();
+      const once = await years();
+      await page.getByLabel("How often").selectOption({ label: "Yearly" });
+      const yearly = await years();
+      check("A one-time run costs nothing after the first year", amount(once[0]) < amount(yearly[0]) && amount(once[1]) < amount(yearly[1]), `${once} -> ${yearly}`);
+    }),
+
     visit("Phone", { viewport: { width: 375, height: 740 } }, async (page, total) => {
       const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       check("The start page fits a phone", (await overflow()) <= 0, `${await overflow()} px too wide`);

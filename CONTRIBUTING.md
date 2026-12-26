@@ -79,7 +79,7 @@ descriptions produce poor results, you can improve the prompt in the
 
 ### Contributing Review Use Cases
 
-A review agent visits the calculator every week and plays typical users. To add a person or
+A review agent visits the calculator every month and plays typical users. To add a person or
 a task, see [review/README.md](review/README.md).
 
 ## Code Style

@@ -1,6 +1,6 @@
 # Calculator review
 
-Every Monday, a review agent visits the published calculator and reports what goes wrong. It never changes the page.
+On the first day of each month, a review agent visits the published calculator and reports what goes wrong. It never changes the page.
 
 1. **Fixed checks** compare numbers on the page with each other. For example, a faster reaction must not be cheaper, and a share link must show the same total. They don't use AI.
 2. **Use cases** are played by Claude in a real browser, each as a different person: a head of marketing, a procurement buyer, a controller, someone on a phone. Claude tries to reach that person's goal, checks the expectations, and notes where the person would get stuck or be misled.

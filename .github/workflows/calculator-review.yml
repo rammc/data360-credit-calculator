@@ -1,14 +1,14 @@
 name: Calculator Review
 
-# Visits the published calculator once a week. Fixed checks compare the numbers
+# Visits the published calculator once a month. Fixed checks compare the numbers
 # on the page, then Claude plays the people in review/use-cases.mjs and reports
 # what goes wrong. Findings end up in one issue. The page itself is never changed.
 # Setup and local use: review/README.md
 
 on:
   schedule:
-    # Mondays 08:23 UTC, after the Rate Card Watch
-    - cron: "23 8 * * 1"
+    # On the first day of each month, 08:23 UTC
+    - cron: "23 8 1 * *"
   workflow_dispatch:
     inputs:
       checks_only:
@@ -86,7 +86,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh label create calculator-review --color 2B3FF2 --description "Findings of the weekly calculator review" 2>/dev/null || true
+          gh label create calculator-review --color 2B3FF2 --description "Findings of the monthly calculator review" 2>/dev/null || true
           OPEN=$(gh issue list --label calculator-review --state open --json number --jq '.[0].number // empty')
           if [ -n "$OPEN" ]; then
             gh issue comment "$OPEN" --body-file report.md
