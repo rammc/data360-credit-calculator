@@ -122,6 +122,15 @@
     .contract b { font-weight: 700; }
     .contract-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
     .contract-fields .input { background: #fff; color: #11142b; border-color: #fff; }
+    /* Fades out the last line while there is more to scroll to. */
+    .panel::after { content: ""; display: block; position: sticky; bottom: -28px; height: 44px; margin: -16px 0 -28px; background: linear-gradient(transparent, var(--panel)); pointer-events: none; }
+    @media (min-width: 941px) and (max-height: 900px) {
+      .panel { padding: 22px 28px; }
+      .panel h3 { margin: 16px 0 6px; }
+      .contract { min-height: 36px; padding-block: 5px; }
+      .btn-panel { min-height: 46px; margin-top: 14px; }
+      .bar-row { margin-bottom: 8px; }
+    }
     .total-bar { display: none; }
 
     /* Choices */
@@ -268,9 +277,11 @@
     /* Business case */
     .bc-section-heading { font-size: 17px; font-weight: 700; margin: 28px 0 12px; }
     .bc-input-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end; }
-    .bc-uc-benefit-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 10px; align-items: center; margin-bottom: 8px; }
+    .bc-uc-benefit-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 10px; align-items: start; margin-bottom: 4px; }
+    .bc-uc-benefit-row .bc-uc-name { padding-top: 11px; }
     .bc-uc-benefit-row.head { font-size: 14px; font-weight: 600; color: var(--text-muted); }
     .bc-uc-name { font-weight: 600; overflow-wrap: anywhere; }
+    .example { font-size: 13px; line-height: 1.5; color: var(--text-muted); padding-left: 2px; }
     .bc-advanced-toggle { min-height: 32px; margin-bottom: 10px; padding: 0; border: 0; background: none; color: var(--accent); font-size: 15px; font-weight: 600; }
     .bc-advanced-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
     .bc-metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 28px 0 12px; }
@@ -304,6 +315,7 @@
     @media (max-width: 940px) {
       .split { grid-template-columns: minmax(0, 1fr); padding-top: 16px; }
       .panel { position: static; max-height: none; scroll-margin-top: 16px; }
+      .panel::after { display: none; }
       .total-bar {
         position: fixed; inset: auto 0 0; z-index: 10; display: flex; justify-content: space-between; align-items: center;
         padding: 12px max(16px, env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom)); background: var(--panel); color: #fff;
@@ -317,7 +329,7 @@
       .bc-metrics-grid { grid-template-columns: minmax(0, 1fr); }
       .bc-advanced-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .bc-uc-benefit-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .bc-uc-benefit-row > :first-child { grid-column: 1 / -1; }
+      .bc-uc-benefit-row > :first-child { grid-column: 1 / -1; padding-top: 0; }
       .bc-uc-benefit-row .bc-money-sign { display: none; }
       .bc-uc-benefit-row .bc-money-wrap .input { padding: 9px 8px; }
       .bc-uc-benefit-row.head { font-size: 13px; }
@@ -442,6 +454,8 @@ const RATE_CARD = [
     volumePlaceholder:"e.g. 5,000,000 rows" },
 ];
 
+/* 0 stands for a single run in the first year. */
+const ONCE = 0;
 const FREQS = [
   { label:"Daily",     v:365 },
   { label:"Bi-Daily",  v:730 },
@@ -449,7 +463,7 @@ const FREQS = [
   { label:"Monthly",   v:12  },
   { label:"Quarterly", v:4   },
   { label:"Yearly",    v:1   },
-  { label:"One-Time",  v:1   },
+  { label:"One-Time",  v:ONCE },
 ];
 
 const CATEGORIES = ["Connect & Unify","Analyze & Predict","Segmentation & Activation","Act"];
@@ -488,7 +502,7 @@ const TEMPLATES = [
     usages:{ inferences:{ active:true, volume:200000, freq:365, growth:0.20 }, data_queries:{ active:true, volume:5000000, freq:365, growth:0.20 }, streaming_actions:{ active:true, volume:100000, freq:365, growth:0.20 } } },
   { templateId:"data_migration", category:"advanced", name:"Historical Data Migration",
     description:"One-time ingestion of historical data (e.g., 5 years of transaction history from S3, Snowflake, or a data warehouse) at project start. Illustrates the credit peak at go-live compared to moderate daily deltas afterward. Tip: compare this template side-by-side with a steady-state use case to visualize the initial spike vs. ongoing cost.",
-    usages:{ ext_pipeline:{ active:true, volume:50000000, freq:1, growth:0.0 }, profile_unification:{ active:true, volume:10000000, freq:1, growth:0.0 }, batch_ci:{ active:true, volume:20000000, freq:1, growth:0.0 } } },
+    usages:{ ext_pipeline:{ active:true, volume:50000000, freq:ONCE, growth:0.0 }, profile_unification:{ active:true, volume:10000000, freq:ONCE, growth:0.0 }, batch_ci:{ active:true, volume:20000000, freq:ONCE, growth:0.0 } } },
   { templateId:"high_frequency_streaming", category:"advanced", name:"High-Frequency Web & App Events",
     description:"Ingestion of real-time interaction data from websites and mobile apps \u2014 clicks, page views, cart events, search queries. Shows how quickly costs scale when every user interaction is processed individually vs. batched. Compare with a batch-based alternative to understand the real-time premium.",
     usages:{ ext_pipeline:{ active:true, option:"streaming", volume:10000000, freq:365, growth:0.20 }, streaming_ci:{ active:true, volume:10000000, freq:365, growth:0.20 }, streaming_actions:{ active:true, volume:2000000, freq:365, growth:0.20 }, data_queries:{ active:true, volume:5000000, freq:365, growth:0.15 } } },
@@ -567,6 +581,10 @@ function applyTiers(base) {
   return credits;
 }
 
+/* Example values of the business case. A field stays marked as an example until someone edits it. */
+var BC_EXAMPLES = { implementation:120000, license:40000, internal:0, rampY1:40, rampY2:80, rampY3:100, discount:8 };
+var BENEFIT_EXAMPLES = { benefitConservative:50000, benefitRealistic:150000, benefitOptimistic:300000 };
+
 /* One estimate for all use cases. s: { model, costPer100K, testVol, testRuns, profiles, fees }
    - Shared usage types count once, using the entry with the most credits.
    - Tiers are pooled across use cases, and the discount is spread evenly over the usage type.
@@ -582,11 +600,13 @@ function calcEstimate(useCases, s) {
       var st = uc.usages[rc.id];
       if (!st || !st.active) return;
       var opt = getOption(rc, st.option), perRun = st.volume / (rc.per || 1e6) * getRate(rc, st, s.model);
+      /* A growth of -100% leaves nothing after the first year. */
+      var once = st.freq === ONCE, freq = once ? 1 : st.freq;
       var r = {
-        ucId:uc.id, id:rc.id, cat:rc.cat, shared:!!st.shared, freq:st.freq, growth:st.growth,
+        ucId:uc.id, id:rc.id, cat:rc.cat, shared:!!st.shared, freq:freq, growth:once ? -1 : st.growth,
         name: opt && opt !== rc.options[0] ? rc.name+" ("+lowerFirst(opt.label)+")" : rc.name,
         type: (opt || rc).flex.type,
-        base: perRun * st.freq,
+        base: perRun * freq,
         test: perRun * (s.testVol / 100) * s.testRuns * SANDBOX_FACTOR,
         credits:[0,0,0], costs:[0,0,0]
       };
@@ -691,7 +711,8 @@ function parseEstimate(json) {
       testRuns: num(d.testRuns, DEFAULT_TEST_RUNS),
       businessCase: {
         implementation: num(bc.implementation, 120000), license: num(bc.license, 40000), internal: num(bc.internal, 0),
-        rampY1: num(bc.rampY1, 40), rampY2: num(bc.rampY2, 80), rampY3: num(bc.rampY3, 100), discount: num(bc.discount, 8)
+        rampY1: num(bc.rampY1, 40), rampY2: num(bc.rampY2, 80), rampY3: num(bc.rampY3, 100), discount: num(bc.discount, 8),
+        own: Object.keys(BC_EXAMPLES).filter(function(k){ return Array.isArray(bc.own) && bc.own.indexOf(k) >= 0; })
       },
       useCases: d.useCases.slice(0, 30).map(function(raw, i) {
         var uc = raw || {}, usages = {};
@@ -710,7 +731,8 @@ function parseEstimate(json) {
           id: i + 1, name: typeof uc.name === "string" ? uc.name.slice(0, 120) : "", usages: usages,
           benefitConservative: num(uc.benefitConservative, 50000),
           benefitRealistic: num(uc.benefitRealistic, 150000),
-          benefitOptimistic: num(uc.benefitOptimistic, 300000)
+          benefitOptimistic: num(uc.benefitOptimistic, 300000),
+          own: Object.keys(BENEFIT_EXAMPLES).filter(function(k){ return Array.isArray(uc.own) && uc.own.indexOf(k) >= 0; })
         };
       })
     };
@@ -766,7 +788,7 @@ function buildPrompt(description) {
     "      \"active\": true,\n" +
     "      \"option\": \"<only for types that list options>\",\n" +
     "      \"volume\": <number \u2014 ABSOLUTE number of rows/inferences per execution, NOT in millions>,\n" +
-    "      \"freq\": <number \u2014 executions per year: 1, 4, 12, 52, 365, or 730>,\n" +
+    "      \"freq\": <number \u2014 executions per year: 1, 4, 12, 52, 365, or 730; 0 for a single run>,\n" +
     "      \"growth\": <number \u2014 decimal YoY growth rate, e.g. 0.05 for 5%>\n" +
     "    }\n" +
     "  }\n" +
@@ -786,9 +808,9 @@ function buildPrompt(description) {
     "  * Real-time or streaming use cases: freq = 365 (daily) or 730 (bi-daily)\n" +
     "  * Scheduled batch jobs (nightly syncs, daily scoring): freq = 365 or 52\n" +
     "  * Campaign-driven activities (seasonal, periodic): freq = 12 or 52\n" +
-    "  * One-time data migrations or initial loads: freq = 1\n" +
+    "  * One-time data migrations or initial loads: freq = 0\n" +
     "  * Do NOT default everything to monthly \u2014 match the business need described by the user\n" +
-    "- freq must be one of: 1, 4, 12, 52, 365, 730\n" +
+    "- freq must be one of: 0, 1, 4, 12, 52, 365, 730\n" +
     "- growth should be between 0.0 and 0.3 \u2014 use 0.05 as default unless the user implies faster or slower growth\n" +
     "- Do NOT include usage types that are not needed \u2014 fewer is better\n" +
     "- Respond with ONLY the JSON object, nothing else\n\n" +
@@ -858,7 +880,7 @@ function buildGuidedSystemPrompt() {
     "      \"active\": true,\n" +
     "      \"option\": \"<only for types that list options>\",\n" +
     "      \"volume\": <absolute number of rows/inferences per execution, NOT in millions>,\n" +
-    "      \"freq\": <1, 4, 12, 52, 365, or 730>,\n" +
+    "      \"freq\": <1, 4, 12, 52, 365, or 730; 0 for a single run>,\n" +
     "      \"growth\": <decimal YoY growth rate, e.g. 0.05>\n" +
     "    }\n" +
     "  }\n" +
@@ -893,7 +915,7 @@ function normalizeAIConfig(config) {
     filtered[k] = {
       active: u.active !== false,
       volume: Number(u.volume) || 0,
-      freq: Number(u.freq) || 365,
+      freq: String(u.freq) === "0" ? ONCE : Number(u.freq) || 365,
       growth: Number(u.growth) || 0.05
     };
     if (rc.options) filtered[k].option = getOption(rc, u.option).id;
@@ -929,13 +951,13 @@ function loadQuick() {
   } catch(err) { return fallback; }
 }
 
-/* Turns the answers into use cases. The first load runs once, so its growth of -100% removes it from year 2.
+/* Turns the answers into use cases.
    "activity" scales the assumptions listed in quickAssumptions. */
 function buildQuickUseCases(q, activity) {
   var c = q.customers, k = activity || 1, list = [];
   var has = function(id) { return q.goals.indexOf(id) >= 0; };
   var use = function(volume, freq, option, shared) {
-    var u = { active:true, volume:Math.round(volume), freq:freq, growth:freq === 1 ? -1 : 0.05, shared:!!shared };
+    var u = { active:true, volume:Math.round(volume), freq:freq, growth:freq === ONCE ? 0 : 0.05, shared:!!shared };
     if (option) u.option = option;
     return u;
   };
@@ -944,7 +966,7 @@ function buildQuickUseCases(q, activity) {
 
   if (has("unify")) {
     add("Know every customer", { ext_pipeline:use(c * 0.5 * k, 365, "batch"), profile_unification:use(c * 0.15 * k, 12), batch_ci:keyFigures() });
-    add("First load of all customers", { profile_unification:use(c * 1.5, 1) }, { benefitConservative:0, benefitRealistic:0, benefitOptimistic:0 });
+    add("First load of all customers", { profile_unification:use(c * 1.5, ONCE) }, { benefitConservative:0, benefitRealistic:0, benefitOptimistic:0 });
   }
   if (has("reach")) {
     var reach = { segmentation:use(c * 10 * k, 365), batch_activation:use(c * k, 52) };
@@ -1053,7 +1075,7 @@ function UsageRow(props) {
       ),
       e("div", { className:"hint" }, option.hint)
     ),
-    active && e("div", { className:"usage-params" },
+    active && e("div", { className:"usage-params" + (st.freq === ONCE ? " once" : "") },
       e("div", null,
         e("label", { className:"label", htmlFor:"volume-"+rc.id }, rc.volumeLabel || "Volume per run"),
         e(NumberInput, { id:"volume-"+rc.id, value:st.volume, placeholder:rc.volumePlaceholder || "", onChange:function(v){ props.onChange(rc.id,"volume",v); } })
@@ -1063,7 +1085,7 @@ function UsageRow(props) {
         e("select", { id:"freq-"+rc.id, className:"select", value:st.freq, onChange:function(ev){ props.onChange(rc.id,"freq",Number(ev.target.value)); } },
           FREQS.map(function(f){ return e("option", { key:f.label, value:f.v }, f.label); }))
       ),
-      e("div", null,
+      st.freq !== ONCE && e("div", null,
         e("label", { className:"label", htmlFor:"growth-"+rc.id }, "Growth per year"),
         e("div", { className:"pct-wrap" },
           e("input", { id:"growth-"+rc.id, type:"number", className:"input", value:Math.round(st.growth*100), step:1,
@@ -1071,6 +1093,9 @@ function UsageRow(props) {
           e("span", { className:"pct-sign" }, "%"))
       )
     ),
+    active && props.missingEvents && e("div", { className:"notice", style:{ margin:"16px 0 0" } },
+      e("div", null, "At this speed, loading the events and acting on them cost extra. This use case does not include that yet.",
+        e("button", { type:"button", className:"btn-link", onClick:props.onAddEvents }, "Add both"))),
     active && e("div", { className:"shared-toggle-row" },
       e(Toggle, { on:!!st.shared, onClick:function(){ props.onToggleShared(rc.id); }, label:"Share " + rc.name + " across use cases" }),
       e("div", null,
@@ -1216,7 +1241,7 @@ function App() {
 
   /* ── Global state ─────────────────────────────────────── */
   var init = INITIAL.estimate || { model:"flex", profiles:DEFAULT_PROFILES, fees:defaultFees(), costPer100K:500, currency:"$", testVol:DEFAULT_TEST_VOL, testRuns:DEFAULT_TEST_RUNS,
-    businessCase:{ implementation:120000, license:40000, internal:0, rampY1:40, rampY2:80, rampY3:100, discount:8 } };
+    businessCase:Object.assign({ own:[] }, BC_EXAMPLES) };
   var _no = React.useState(INITIAL.notice), notice = _no[0], setNotice = _no[1];
   var _mo = React.useState(init.model), model = _mo[0], setModel = _mo[1];
   var _pr = React.useState(init.profiles), profiles = _pr[0], setProfiles = _pr[1];
@@ -1243,11 +1268,7 @@ function App() {
     }
   }
   function withBenefitDefaults(uc) {
-    return Object.assign({
-      benefitConservative: 50000,
-      benefitRealistic: 150000,
-      benefitOptimistic: 300000
-    }, uc);
+    return Object.assign({ own:[] }, BENEFIT_EXAMPLES, uc);
   }
   var _nextId = React.useRef(INITIAL.estimate ? INITIAL.estimate.useCases.length + 1 : 2);
   var _ucs = React.useState(function() {
@@ -1285,6 +1306,7 @@ function App() {
   var _shHint = React.useState(null), sharedHintForId = _shHint[0], setSharedHintForId = _shHint[1];
   var _bcExp = React.useState(false), bcExpanded = _bcExp[0], setBcExpanded = _bcExp[1];
   var _bcAdv = React.useState(false), bcAdvancedOpen = _bcAdv[0], setBcAdvancedOpen = _bcAdv[1];
+  var _own = React.useState(init.businessCase.own), bcOwn = _own[0], setBcOwn = _own[1];
   var _impl = React.useState(init.businessCase.implementation), implementationCost = _impl[0], setImplementationCost = _impl[1];
   var _lic = React.useState(init.businessCase.license), licenseCost = _lic[0], setLicenseCost = _lic[1];
   var _int = React.useState(init.businessCase.internal), internalCost = _int[0], setInternalCost = _int[1];
@@ -1300,7 +1322,7 @@ function App() {
     return JSON.stringify({
       v:1, model:model, profiles:profiles, fees:fees, costPer100K:costPer100K, currency:currency, testVol:testVol, testRuns:testRuns,
       businessCase:{ implementation:implementationCost, license:licenseCost, internal:internalCost,
-        rampY1:rampY1, rampY2:rampY2, rampY3:rampY3, discount:discountRate },
+        rampY1:rampY1, rampY2:rampY2, rampY3:rampY3, discount:discountRate, own:bcOwn },
       useCases:useCases.map(function(uc) {
         var usages = {};
         Object.keys(uc.usages).forEach(function(k) {
@@ -1308,10 +1330,10 @@ function App() {
           if (u.active) usages[k] = { volume:u.volume, freq:u.freq, growth:u.growth, shared:u.shared, option:u.option };
         });
         return { name:uc.name, usages:usages, benefitConservative:uc.benefitConservative,
-          benefitRealistic:uc.benefitRealistic, benefitOptimistic:uc.benefitOptimistic };
+          benefitRealistic:uc.benefitRealistic, benefitOptimistic:uc.benefitOptimistic, own:uc.own };
       })
     });
-  }, [useCases, model, profiles, fees, costPer100K, currency, testVol, testRuns, implementationCost, licenseCost, internalCost, rampY1, rampY2, rampY3, discountRate]);
+  }, [useCases, model, profiles, fees, costPer100K, currency, testVol, testRuns, implementationCost, licenseCost, internalCost, rampY1, rampY2, rampY3, discountRate, bcOwn]);
   var firstJson = React.useRef(estimateJson);
   var _vs = React.useState(!!INITIAL.shared), viewingShare = _vs[0], setViewingShare = _vs[1];
   /* A ref, because fast typing can run the effect again before the state updates. */
@@ -1583,7 +1605,7 @@ function App() {
     setUseCases(function(prev) {
       return prev.map(function(uc) {
         if (uc.id !== ucId) return uc;
-        var upd = {}; upd[field] = val;
+        var upd = { own:uc.own.filter(function(k){ return k !== field; }).concat(field) }; upd[field] = val;
         return Object.assign({}, uc, upd);
       });
     });
@@ -1643,6 +1665,17 @@ function App() {
         return Object.assign({}, uc, { usages:next });
       });
     });
+  }
+
+  /* Instant reactions include loading events and acting on them. The slower speed bills these separately. */
+  var ciUsage = activeUC.usages.streaming_ci;
+  var missingEvents = ciUsage.active && ciUsage.option === "near_real_time" && !activeUC.usages.ext_pipeline.active && !activeUC.usages.streaming_actions.active;
+  function addEvents() {
+    var base = { active:true, freq:ciUsage.freq, growth:ciUsage.growth };
+    updateUCField("usages", Object.assign({}, activeUC.usages, {
+      ext_pipeline: Object.assign({}, activeUC.usages.ext_pipeline, base, { option:"streaming", volume:ciUsage.volume }),
+      streaming_actions: Object.assign({}, activeUC.usages.streaming_actions, base, { volume:Math.round(ciUsage.volume * 0.1) })
+    }));
   }
 
   /* ── Calculations ─────────────────────────────────────── */
@@ -1866,31 +1899,35 @@ function App() {
   var bcReal = businessCase.realistic;
   var months = []; for (var __m=1; __m<=36; __m++) months.push("M"+__m);
 
-  function bcMoneyInput(value, setter, step) {
-    return e("div", { className:"bc-money-wrap" },
-      e("span", { className:"bc-money-sign" }, currency),
-      e("input", {
-        type:"number", className:"input", value:value, min:0,
-        step: step || 1000,
-        onChange:function(ev){
-          var n = Number(ev.target.value);
-          setter(isFinite(n) && n >= 0 ? n : 0);
-        }
-      })
+  function isExample(own, key, value, examples) { return own.indexOf(key) < 0 && value === examples[key]; }
+  /* A number field with a "$" or "%" sign, marked while it still holds the example value. */
+  function bcInput(label, value, setter, step, example, percent) {
+    return e("div", null,
+      e("div", { className:percent ? "pct-wrap" : "bc-money-wrap" },
+        e("span", { className:percent ? "pct-sign" : "bc-money-sign" }, percent ? "%" : currency),
+        e("input", { type:"number", className:"input", "aria-label":label + (example ? ", example value" : ""), value:value, min:0, step:step,
+          onChange:function(ev){ var n = Number(ev.target.value); setter(isFinite(n) && n >= 0 ? n : 0); } })
+      ),
+      e("div", { className:"example" }, example ? "Example" : "\u00a0")
     );
   }
-  function bcPctInput(value, setter) {
-    return e("div", { className:"pct-wrap" },
-      e("input", {
-        type:"number", className:"input", value:value, step:1, min:0,
-        onChange:function(ev){
-          var n = Number(ev.target.value);
-          setter(isFinite(n) && n >= 0 ? n : 0);
-        }
-      }),
-      e("span", { className:"pct-sign" }, "%")
-    );
+  function bcField(label, key, value, setter, step, percent) {
+    return e("div", null,
+      e("div", { className:"label", "aria-hidden":"true" }, label),
+      bcInput(label, value, function(v){ setter(v); setBcOwn(bcOwn.filter(function(k){ return k !== key; }).concat(key)); }, step, isExample(bcOwn, key, value, BC_EXAMPLES), percent));
   }
+  function benefitInput(uc, field, label) {
+    return bcInput(label + " benefit of " + (uc.name || "Use Case " + uc.id), uc[field] || 0, function(v){ updateUCBenefit(uc.id, field, v); }, 1000, isExample(uc.own, field, uc[field], BENEFIT_EXAMPLES));
+  }
+  var exampleCount = [["implementation", implementationCost], ["license", licenseCost], ["internal", internalCost]].filter(function(x){ return isExample(bcOwn, x[0], x[1], BC_EXAMPLES); }).length;
+  var benefitSums = { benefitConservative:0, benefitRealistic:0, benefitOptimistic:0 };
+  useCases.forEach(function(uc) {
+    Object.keys(BENEFIT_EXAMPLES).forEach(function(k) {
+      benefitSums[k] += uc[k] || 0;
+      if (isExample(uc.own, k, uc[k], BENEFIT_EXAMPLES)) exampleCount++;
+    });
+  });
+  var benefitsOutOfOrder = benefitSums.benefitConservative > benefitSums.benefitRealistic || benefitSums.benefitRealistic > benefitSums.benefitOptimistic;
 
   function readThemeChartColors() {
     /* getComputedStyle returns the raw `light-dark(...)` string for unregistered
@@ -2052,18 +2089,9 @@ function App() {
 
       e("div", { className:"bc-section-heading" }, "Implementation and platform"),
       e("div", { className:"bc-input-grid-3" },
-        e("div", null,
-          e("label", { className:"label" }, "One-time implementation cost"),
-          bcMoneyInput(implementationCost, setImplementationCost, 5000)
-        ),
-        e("div", null,
-          e("label", { className:"label" }, "Annual platform / license cost"),
-          bcMoneyInput(licenseCost, setLicenseCost, 1000)
-        ),
-        e("div", null,
-          e("label", { className:"label" }, "Annual internal team cost"),
-          bcMoneyInput(internalCost, setInternalCost, 1000)
-        )
+        bcField("One-time implementation cost", "implementation", implementationCost, setImplementationCost, 5000),
+        bcField("Annual platform / license cost", "license", licenseCost, setLicenseCost, 1000),
+        bcField("Annual internal team cost", "internal", internalCost, setInternalCost, 1000)
       ),
 
       e("div", { className:"bc-section-heading" }, "Expected benefit per use case and year"),
@@ -2077,9 +2105,9 @@ function App() {
         useCases.map(function(uc) {
           return e("div", { key:uc.id, className:"bc-uc-benefit-row" },
             e("div", { className:"bc-uc-name", title:uc.name||("Use Case "+uc.id) }, uc.name||("Use Case "+uc.id)),
-            e("div", null, bcMoneyInput(uc.benefitConservative||0, function(v){ updateUCBenefit(uc.id, "benefitConservative", v); }, 1000)),
-            e("div", null, bcMoneyInput(uc.benefitRealistic||0,    function(v){ updateUCBenefit(uc.id, "benefitRealistic",    v); }, 1000)),
-            e("div", null, bcMoneyInput(uc.benefitOptimistic||0,   function(v){ updateUCBenefit(uc.id, "benefitOptimistic",   v); }, 1000))
+            benefitInput(uc, "benefitConservative", "Conservative"),
+            benefitInput(uc, "benefitRealistic", "Realistic"),
+            benefitInput(uc, "benefitOptimistic", "Optimistic")
           );
         })
       ),
@@ -2090,23 +2118,15 @@ function App() {
         bcAdvancedOpen ? "Hide ramp-up settings" : "Show ramp-up settings"
       ),
       bcAdvancedOpen && e("div", { className:"bc-advanced-grid" },
-        e("div", null,
-          e("label", { className:"label" }, "Year 1 ramp"),
-          bcPctInput(rampY1, setRampY1)
-        ),
-        e("div", null,
-          e("label", { className:"label" }, "Year 2 ramp"),
-          bcPctInput(rampY2, setRampY2)
-        ),
-        e("div", null,
-          e("label", { className:"label" }, "Year 3 ramp"),
-          bcPctInput(rampY3, setRampY3)
-        ),
-        e("div", null,
-          e("label", { className:"label" }, "Discount rate"),
-          bcPctInput(discountRate, setDiscountRate)
-        )
+        bcField("Year 1 ramp", "rampY1", rampY1, setRampY1, 1, true),
+        bcField("Year 2 ramp", "rampY2", rampY2, setRampY2, 1, true),
+        bcField("Year 3 ramp", "rampY3", rampY3, setRampY3, 1, true),
+        bcField("Discount rate", "discount", discountRate, setDiscountRate, 1, true)
       ),
+
+      bcHasData && (exampleCount > 0 || benefitsOutOfOrder) && e("div", { className:"notice", role:"status", style:{ margin:"24px 0 0" } }, e("div", null,
+        exampleCount > 0 && e("p", null, "The result below still uses " + exampleCount + " example value" + (exampleCount === 1 ? "" : "s") + ". They are marked \u201cExample\u201d."),
+        benefitsOutOfOrder && e("p", null, "The total benefits are out of order. Conservative should be the lowest and optimistic the highest."))),
 
       !bcHasData && e("div", { className:"bc-empty", style:{ marginTop:20 } },
         "Configure at least one use case and set implementation costs to see your business case."
@@ -2431,6 +2451,7 @@ function App() {
                 e("h2", { className:"h3" }, cat),
                 RATE_CARD.filter(function(rc){ return rc.cat === cat; }).map(function(rc) {
                   return e(UsageRow, { key:rc.id, rc:rc, state:activeUC.usages[rc.id], model:model,
+                    missingEvents:rc.id === "streaming_ci" && missingEvents, onAddEvents:addEvents,
                     onToggle:toggle, onChange:change, onToggleShared:toggleShared,
                     infoOpen:infoOpen === rc.id, onInfoToggle:toggleInfo, sharedHintVisible:sharedHintForId === rc.id });
                 })
