@@ -11,3 +11,7 @@ Thumbs.db
 # Misc
 node_modules/
 .env
+
+# Calculator review
+review/report.md
+review/outcome.json

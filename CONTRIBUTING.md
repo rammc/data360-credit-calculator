@@ -77,6 +77,11 @@ descriptions produce poor results, you can improve the prompt in the
 - What the AI returned vs. what it should have returned
 - Your improved prompt and why it fixes the issue
 
+### Contributing Review Use Cases
+
+A review agent visits the calculator every month and plays typical users. To add a person or
+a task, see [review/README.md](review/README.md).
+
 ## Code Style
 
 - Use `var` (not `let`/`const`) for compatibility with the non-transpiled React approach

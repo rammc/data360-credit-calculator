@@ -1,0 +1,12 @@
+{
+  "name": "calculator-review",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "review": "node review.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "playwright": "1.66.1"
+  }
+}
