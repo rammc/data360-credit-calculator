@@ -40,6 +40,18 @@ export async function runChecks(newVisitor) {
       const more = amount(await total());
       check("More customers cost more", more > before, `${before} -> ${more}`);
 
+      /* Tab selects the content of a field, so typing must replace it. */
+      const customers = page.getByRole("textbox", { name: "Number of customers" });
+      const entered = async (text) => {
+        await page.getByRole("button", { name: "100,000", exact: true }).focus();
+        await page.keyboard.press("Shift+Tab");
+        await page.keyboard.type(text);
+        await page.keyboard.press("Tab");
+        return customers.inputValue();
+      };
+      const typed = [await entered("3000000"), await entered("2 million"), await entered("1.5m"), await entered("250,000")];
+      check("Typed numbers replace the old ones", typed.join(" ") === "3,000,000 2,000,000 1,500,000 250,000", typed.join(" "));
+
       for (const box of await page.getByRole("checkbox").all()) await box.uncheck();
       check("No goal means no cost", (await total()) === "$0", await total());
     }),

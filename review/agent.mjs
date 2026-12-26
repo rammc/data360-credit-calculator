@@ -9,13 +9,15 @@ const PRICES = {
   "claude-sonnet-5-6": { input: 2, output: 10, read: 0.1 },
 };
 const PRICE = PRICES[MODEL] || { input: 10, output: 50, read: 1 };
-const MAX_TURNS = 45;
+const MAX_TURNS = 60;
 
 const SYSTEM = `You review a public web page, the Data 360 Credit Calculator, by using it as one specific person. The page estimates what Salesforce Data 360 costs. You get the person, their task, and expectations that must hold at the end.
 
 Work through the task the way this person would, with the browser tools. "look" returns the page as text with a ref for each element; refs are only valid until the page changes, so look again before you use new ones. Use "screenshot" at least once at an important moment to judge layout and readability, which the text version can't show.
 
-Then judge each expectation, and collect problems you ran into: wrong or contradictory numbers, controls that don't work, wording this person would misunderstand, steps where they would get stuck, layout faults. Do your own arithmetic when numbers should agree, and remember that the start page rounds to two digits.
+Then judge each expectation, and collect problems you ran into: wrong or contradictory numbers, controls that don't work, wording this person would misunderstand, steps where they would get stuck, layout faults. Do your own arithmetic when numbers should agree, and remember that the start page rounds to two digits and that the discount limits in the rate card count credits after the discount.
+
+Work efficiently: about 25 tool calls are enough. Actions already return the current total, so look again only when you need new refs or text. Once a problem is confirmed, move on instead of exploring its variants.
 
 Report a problem only if you saw it on the page. Repeat the steps once before you report a wrong number or a broken control. Matters of taste and ideas for new features are not problems. An empty list is a good result.
 
