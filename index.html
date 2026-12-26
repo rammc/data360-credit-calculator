@@ -125,10 +125,12 @@
     /* Fades out the last line while there is more to scroll to. */
     .panel::after { content: ""; display: block; position: sticky; bottom: -28px; height: 44px; margin: -16px 0 -28px; background: linear-gradient(transparent, var(--panel)); pointer-events: none; }
     @media (min-width: 941px) and (max-height: 900px) {
-      .panel { padding: 22px 28px; }
+      .panel { padding: 16px 28px; }
       .panel h3 { margin: 16px 0 6px; }
       .contract { min-height: 36px; padding-block: 5px; }
-      .btn-panel { min-height: 46px; margin-top: 14px; }
+      .btn-panel { min-height: 42px; margin-top: 10px; }
+      .years { margin-top: 8px; padding-top: 8px; }
+      .panel-total { margin-bottom: 0; }
       .bar-row { margin-bottom: 8px; }
     }
     .total-bar { display: none; }
@@ -252,6 +254,15 @@
     .table .right { text-align: right; white-space: nowrap; }
     .table :is(th, td):last-child { padding-right: 0; }
     .table td.name { font-weight: 600; min-width: 150px; }
+    @media (max-width: 640px) {
+      .rates, .rates tbody, .rates tr { display: block; }
+      .rates thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .rates tr { padding: 12px 0; border-bottom: 1px solid var(--border); }
+      .rates td { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; border: 0; text-align: right; }
+      .rates td::before { content: attr(data-label); color: var(--text-muted); text-align: left; }
+      .rates td.name { display: block; text-align: left; }
+      .rates td.name::before { content: none; }
+    }
     .table tr.total td { font-weight: 800; border-bottom: 0; }
     .shared-badge { color: var(--text-muted); font-weight: 500; }
 
@@ -411,8 +422,8 @@ const RATE_CARD = [
       { id:"near_real_time", label:"Within seconds or minutes", source:"Streaming Calculated Insights", rate:800, flex:{ type:"Streaming Pipeline", rate:3500 }, hint:"Enough for most alerts, scores, and follow-ups." },
       { id:"sub_second", label:"Instantly", source:"Sub-second Real-Time Events", rate:70000, flex:{ type:"Real-Time Pipeline", rate:250000 }, hint:"Reacts while the customer is still on the page. Every profile event, engagement event, and API call counts." }
     ],
-    desc:"Computes metrics and insights from streaming data in real-time",
-    businessDesc:"Same as Batch Calculated Insights, but computed in real-time as data flows in. Use this when insights need to be immediately up-to-date \u2014 for example, to trigger actions the moment a customer crosses a threshold.",
+    desc:"Computes metrics and insights continuously as events arrive",
+    businessDesc:"Same as Batch Calculated Insights, but computed continuously as data flows in. Use this when insights need to be immediately up-to-date \u2014 for example, to trigger actions the moment a customer crosses a threshold.",
     examples:["Updating a customer\u2019s cart abandonment score in real-time","Recalculating lead score instantly when a prospect visits the pricing page","Tracking live event attendance count as check-ins happen"],
     volumeHint:"Same calculation as batch insights, but volume is driven by event frequency. High-traffic scenarios (e.g., website events) can generate significantly more rows.",
     volumePlaceholder:"e.g. 10,000,000 rows" },
@@ -1920,6 +1931,8 @@ function App() {
     return bcInput(label + " benefit of " + (uc.name || "Use Case " + uc.id), uc[field] || 0, function(v){ updateUCBenefit(uc.id, field, v); }, 1000, isExample(uc.own, field, uc[field], BENEFIT_EXAMPLES));
   }
   var exampleCount = [["implementation", implementationCost], ["license", licenseCost], ["internal", internalCost]].filter(function(x){ return isExample(bcOwn, x[0], x[1], BC_EXAMPLES); }).length;
+  var hiddenExamples = [["rampY1", rampY1], ["rampY2", rampY2], ["rampY3", rampY3], ["discount", discountRate]].filter(function(x){ return isExample(bcOwn, x[0], x[1], BC_EXAMPLES); }).length;
+  exampleCount += hiddenExamples;
   var benefitSums = { benefitConservative:0, benefitRealistic:0, benefitOptimistic:0 };
   useCases.forEach(function(uc) {
     Object.keys(BENEFIT_EXAMPLES).forEach(function(k) {
@@ -2090,9 +2103,10 @@ function App() {
       e("div", { className:"bc-section-heading" }, "Implementation and platform"),
       e("div", { className:"bc-input-grid-3" },
         bcField("One-time implementation cost", "implementation", implementationCost, setImplementationCost, 5000),
-        bcField("Annual platform / license cost", "license", licenseCost, setLicenseCost, 1000),
+        bcField("Other annual license cost", "license", licenseCost, setLicenseCost, 1000),
         bcField("Annual internal team cost", "internal", internalCost, setInternalCost, 1000)
       ),
+      e("p", { className:"hint" }, "The Data 360 cost from your estimate is added automatically: " + globalTotals.costs.map(function(c, i){ return fmtCost(c, currency) + " in year " + (i + 1); }).join(", ") + ". Enter only other licenses here."),
 
       e("div", { className:"bc-section-heading" }, "Expected benefit per use case and year"),
       e("div", null,
@@ -2113,7 +2127,7 @@ function App() {
       ),
 
       e("div", { className:"bc-section-heading" }, "Ramp-up and discount"),
-      e("p", { className:"hint" }, "Share of the benefit that counts: " + rampY1 + "% in year 1, " + rampY2 + "% in year 2, " + rampY3 + "% in year 3."),
+      e("p", { className:"hint" }, "Share of the benefit that counts: " + rampY1 + "% in year 1, " + rampY2 + "% in year 2, " + rampY3 + "% in year 3. Later years are discounted by " + discountRate + "% a year."),
       e("button", { className:"bc-advanced-toggle", onClick:function(){ setBcAdvancedOpen(!bcAdvancedOpen); } },
         bcAdvancedOpen ? "Hide ramp-up settings" : "Show ramp-up settings"
       ),
@@ -2125,7 +2139,7 @@ function App() {
       ),
 
       bcHasData && (exampleCount > 0 || benefitsOutOfOrder) && e("div", { className:"notice", role:"status", style:{ margin:"24px 0 0" } }, e("div", null,
-        exampleCount > 0 && e("p", null, "The result below still uses " + exampleCount + " example value" + (exampleCount === 1 ? "" : "s") + ". They are marked \u201cExample\u201d."),
+        exampleCount > 0 && e("p", null, "The result below still uses " + exampleCount + " example value" + (exampleCount === 1 ? "" : "s") + (hiddenExamples > 0 ? ", " + hiddenExamples + " of them in the ramp-up settings" : "") + ". They are marked \u201cExample\u201d."),
         benefitsOutOfOrder && e("p", null, "The total benefits are out of order. Conservative should be the lowest and optimistic the highest."))),
 
       !bcHasData && e("div", { className:"bc-empty", style:{ marginTop:20 } },
@@ -2166,25 +2180,25 @@ function App() {
     e("summary", null, e("span", null, "Rate card", e("small", null, "Official Salesforce rates, December 2026"))),
     e("div", { className:"fold-body" },
     e("div", { className:"table-wrap" },
-      e("table", { className:"table" },
-        e("thead", null,
-          e("tr", null,
-            e("th", null, "Usage Type"),
-            e("th", null, "Flex usage type"),
-            e("th", { className:"right" }, "Flex Credits"),
-            e("th", { className:"right" }, "Data Services Credits"),
-            e("th", null, "Unit")
+      e("table", { className:"table rates", role:"table" },
+        e("thead", { role:"rowgroup" },
+          e("tr", { role:"row" },
+            e("th", { role:"columnheader" }, "Usage Type"),
+            e("th", { role:"columnheader" }, "Flex usage type"),
+            e("th", { role:"columnheader", className:"right" }, "Flex Credits"),
+            e("th", { role:"columnheader", className:"right" }, "Data Services Credits"),
+            e("th", { role:"columnheader" }, "Unit")
           )
         ),
-        e("tbody", null,
+        e("tbody", { role:"rowgroup" },
           RATE_CARD.map(function(rc) {
             return (rc.options || [Object.assign({}, rc, { id:"", label:"" })]).map(function(o) {
-              return e("tr", { key:rc.id+o.id },
-                e("td", { className:"name" }, rc.name + (o.label ? ": " + lowerFirst(o.label) : "")),
-                e("td", null, o.flex.type),
-                e("td", { className:"right" }, o.flex.rate ? fmtInt(o.flex.rate) : "Free"),
-                e("td", { className:"right" }, fmtInt(o.rate)),
-                e("td", null, rc.unit)
+              return e("tr", { key:rc.id+o.id, role:"row" },
+                e("td", { role:"cell", className:"name" }, rc.name + (o.label ? ": " + lowerFirst(o.label) : "")),
+                e("td", { role:"cell", "data-label":"Flex usage type" }, o.flex.type),
+                e("td", { role:"cell", className:"right", "data-label":"Flex Credits" }, o.flex.rate ? fmtInt(o.flex.rate) : "Free"),
+                e("td", { role:"cell", className:"right", "data-label":"Data Services Credits" }, fmtInt(o.rate)),
+                e("td", { role:"cell", "data-label":"Unit" }, rc.unit)
               );
             });
           })
@@ -2351,7 +2365,7 @@ function App() {
           )
         );
       }),
-      e("button", { type:"button", className:"btn-ghost", onClick:onBlank }, "Start with an empty estimate")
+      e("button", { type:"button", className:"btn-ghost", onClick:onBlank }, price ? "Add an empty use case" : "Start with an empty estimate")
     );
   }
 
@@ -2385,6 +2399,13 @@ function App() {
     : activeCalc.results.map(function(r){ return { name:r.name, value:r.costs[0], label:r.costs[0] ? money(r.costs[0]) : "Free" }; });
   if (globalAgg.license && globalAgg.license.adjust[0] > 0) driverRows.push({ name:"Profile licenses, less included credits", value:globalAgg.license.adjust[0], label:money(globalAgg.license.adjust[0]) });
   var totalText = money(globalTotals.costs[0]);
+  var listFees = defaultFees(), feesInDollars = currency !== "$" && Object.keys(listFees).some(function(k){ return fees[k] === listFees[k]; });
+  /* The range from the start page still applies while the estimate matches the answers given there. */
+  var roughRange = (function() {
+    var q = model === "flex" && currency === "$" && loadQuick();
+    if (!q || !(globalTotals.costs[0] > 0) || Math.abs(quickCost(q).totals.costs[0] - globalTotals.costs[0]) > 0.01) return "";
+    return "Likely between " + fmtRough(quickCost(q, 0.5).totals.costs[0]) + " and " + fmtRough(quickCost(q, 2).totals.costs[0]) + ".";
+  })();
 
   /* What a template would add to this estimate, with its prices, test runs, and volume discounts. */
   function addedCost(tpl) {
@@ -2463,6 +2484,7 @@ function App() {
         e("aside", { className:"panel", id:"result", "aria-label":"Your estimate" },
           e("div", { className:"panel-label" }, "Estimated cost in year 1"),
           e("div", { className:"panel-total" + (totalText.length > 10 ? " long" : "") }, totalText),
+          roughRange && e("p", { className:"panel-note" }, roughRange),
           e("dl", { className:"years" },
             e("div", null, e("dt", null, "Year 2"), e("dd", null, money(globalTotals.costs[1]))),
             e("div", null, e("dt", null, "Year 3"), e("dd", null, money(globalTotals.costs[2]))),
@@ -2490,7 +2512,8 @@ function App() {
           ),
           e("p", { className:"panel-note", style:{ marginTop:10 } }, activeModel.fee
             ? "Billable profiles are your known unified profiles plus 4% of anonymous profiles. The license includes " + fmtInt(activeModel.included * profiles) + " Flex Credits per year and up to " + activeModel.limits + ". The price per 1,000 starts at the US dollar list price."
-            : activeModel.hint + " Profile prices assume " + fmtInt(profiles) + " profiles."),
+            : (model === "flex" ? "Current standard. No contract yet? Start here." : activeModel.hint)
+              + " Profile prices assume " + fmtInt(profiles) + " profiles" + (feesInDollars ? " and use the US dollar list price without conversion." : ".")),
           driverRows.length > 0 && globalTotals.costs[0] > 0 && e("div", null, e("h3", null, "Where the money goes"), e(BarRows, { rows:driverRows }))
         )
       ),

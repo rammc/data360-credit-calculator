@@ -153,7 +153,7 @@ Your estimate is saved in your browser and is still there after a reload. **Copy
 
 ### Business Case (Beta)
 
-Expand the **Business Case** panel below the results to estimate ROI, payback period, and net value over 3 years. Enter one-time implementation cost, annual platform/license cost, and annual internal team cost, plus expected annual benefits per use case. The calculator projects cumulative cost vs. benefit over 36 months under conservative, realistic, and optimistic scenarios.
+Expand the **Business Case** panel below the results to estimate ROI, payback period, and net value over 3 years. Enter one-time implementation cost, other annual license cost, and annual internal team cost, plus expected annual benefits per use case. The calculator projects cumulative cost vs. benefit over 36 months under conservative, realistic, and optimistic scenarios.
 
 ### Option 2: Run locally
 
