@@ -1115,6 +1115,16 @@ function buildPrompt(description) {
     "{\"name\":\"Daily Churn Prediction\",\"usages\":{\"batch_ci\":{\"active\":true,\"volume\":10000000,\"freq\":365,\"growth\":0.05},\"inferences\":{\"active\":true,\"volume\":2000000,\"freq\":365,\"growth\":0.05},\"segmentation\":{\"active\":true,\"volume\":2000000,\"freq\":365,\"growth\":0.05}}}";
 }
 
+var AI_MODEL = "claude-sonnet-5-6";
+// Thinking is always on for this model and counts toward max_tokens.
+var AI_MAX_TOKENS = 4096;
+
+function extractAIText(data) {
+  if (data.stop_reason === "refusal") throw new Error("The AI declined this request. Try rephrasing the description.");
+  if (data.stop_reason === "max_tokens") throw new Error("The AI response was cut off. Try a shorter description.");
+  return data.content.filter(function(b){ return b.type === "text"; }).map(function(b){ return b.text; }).join("");
+}
+
 function analyzeUseCase(description, key) {
   return fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -1125,8 +1135,9 @@ function analyzeUseCase(description, key) {
       "anthropic-dangerous-direct-browser-access": "true"
     },
     body: JSON.stringify({
-      model: "claude-sonnet-4-5-20250929",
-      max_tokens: 1024,
+      model: AI_MODEL,
+      max_tokens: AI_MAX_TOKENS,
+      output_config: { effort: "low" },
       messages: [{ role: "user", content: buildPrompt(description) }]
     })
   }).then(function(resp) {
@@ -1137,7 +1148,7 @@ function analyzeUseCase(description, key) {
     }
     return resp.json();
   }).then(function(data) {
-    var text = data.content.filter(function(b){ return b.type==="text"; }).map(function(b){ return b.text; }).join("");
+    var text = extractAIText(data);
     var clean = text.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim();
     var config = JSON.parse(clean);
     if (!config || typeof config !== "object") throw new Error("AI response was not a valid object");
@@ -1587,8 +1598,9 @@ function App() {
         "anthropic-dangerous-direct-browser-access": "true"
       },
       body: JSON.stringify({
-        model: "claude-sonnet-4-5-20250929",
-        max_tokens: 1024,
+        model: AI_MODEL,
+        max_tokens: AI_MAX_TOKENS,
+        output_config: { effort: "low" },
         system: buildGuidedSystemPrompt(),
         messages: messagesToSend
       })
@@ -1600,7 +1612,7 @@ function App() {
       }
       return resp.json();
     }).then(function(data) {
-      var text = data.content.filter(function(b){ return b.type === "text"; }).map(function(b){ return b.text; }).join("");
+      var text = extractAIText(data);
       console.log("[AI Debug] Guided response:", text.slice(0, 160) + (text.length > 160 ? "\u2026" : ""));
       var finalConfig = tryParseFinalConfig(text);
       if (finalConfig) {
@@ -1895,7 +1907,7 @@ function App() {
         e("div", { className:"logo", dangerouslySetInnerHTML:{ __html:'<svg width="34" height="34" viewBox="-40 -40 80 80"><defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00d2d2"/><stop offset="100%" stop-color="#0088ff"/></linearGradient></defs><ellipse cx="0" cy="0" rx="30" ry="30" fill="none" stroke="url(#lg)" stroke-width="3"/><circle cx="0" cy="0" r="16" fill="rgba(0,210,210,0.08)"/><text x="0" y="5" text-anchor="middle" font-family="Helvetica Neue,sans-serif" font-size="13" font-weight="700" fill="#00d2d2">360</text><circle cx="26" cy="-14" r="3" fill="#0088ff"/><circle cx="-8" cy="29" r="2.5" fill="#00d2d2"/><circle cx="-28" cy="-9" r="2" fill="#7c4dff"/></svg>' } }),
         e("div", null,
           e("h1", null, "Data 360 Credit Calculator"),
-          e("div", { className:"subtitle" }, "Based on official Salesforce Data Services Rate Card (Aug 2025) \u00b7 v2.2")
+          e("div", { className:"subtitle" }, "Based on official Salesforce Data Services Rate Card (Nov 2026) \u00b7 v2.2")
         ),
         e("button", {
           className:"theme-toggle",
@@ -2329,7 +2341,7 @@ function App() {
   var footerEl = e("div", { className:"footer" },
     e("div", { style:{ marginBottom:8 } },
       e("strong", null, "Disclaimer: "),
-      "This calculator provides estimates based on the official Salesforce Data Services Rate Card (last updated August 2025). Actual consumption may vary. The cost per 100K credits and currency can be adjusted to match your negotiated contract rate. Salesforce ingestion from native connectors (Sales Cloud, Service Cloud, Marketing Cloud Engagement, Marketing Cloud Personalization, Commerce Cloud) is free since September 2025. Always verify contractual rates with your Salesforce Account Executive."
+      "This calculator provides estimates based on the official Salesforce Data Services Rate Card (last updated November 2026). Actual consumption may vary. The cost per 100K credits and currency can be adjusted to match your negotiated contract rate. Salesforce ingestion from native connectors (Sales Cloud, Service Cloud, Marketing Cloud Engagement, Marketing Cloud Personalization, Commerce Cloud) is free since September 2025. Always verify contractual rates with your Salesforce Account Executive."
     ),
     e("div", null,
       "Built by ",

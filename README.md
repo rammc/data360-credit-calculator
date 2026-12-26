@@ -23,7 +23,7 @@ This calculator helps architects, consultants, and business users:
 
 ## Rate Card Source
 
-All multipliers are sourced from the **official Salesforce Data Services Rate Card** (last updated August 2025), available at:
+All multipliers are sourced from the **official Salesforce Data Services Rate Card** (last updated November 2026), available at:
 [salesforce.com/data/rates/multipliers](https://www.salesforce.com/data/rates/multipliers/)
 
 | Usage Type | Multiplier | Unit |
