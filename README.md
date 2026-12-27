@@ -186,7 +186,7 @@ data360-credit-calculator/
 └── CONTRIBUTING.md     # Contribution guidelines
 ```
 
-The calculator is intentionally built as a **single HTML file** with no build step, no npm dependencies, and no framework overhead beyond React via CDN. This makes it trivially deployable, easy to audit, and simple to fork.
+The calculator is intentionally built as a **single HTML file** with no build step, no npm dependencies, and no framework overhead beyond React and Chart.js via CDN. This makes it trivially deployable, easy to audit, and simple to fork.
 
 ## Disclaimer
 
@@ -230,6 +230,10 @@ Salesforce Certified Technical Architect (CTA) · Salesforce MVP (Class of 2025)
 ## Built with AI Assistance
 
 This repository was developed with support from AI tools (Claude by Anthropic) for code generation, documentation, and architecture. All content has been reviewed, validated, and curated by the authors.
+
+## Release notes
+
+See the [changelog](CHANGELOG.md).
 
 ## License
 
